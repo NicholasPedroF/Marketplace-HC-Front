@@ -14,7 +14,7 @@ export function Interface() {
             <span className="label-text">Alfaiataria</span>
             <span className="line" />
           </div>
-          <h1 className="hero-title">HazzyCury</h1>
+          <h1 className="hero-title">HazzeCury</h1>
           <p className="hero-sub">Alfaiataria moderna para homens que valorizam presença</p>
           <Link to="/products" className="btn-primary">Ver Coleção</Link>
         </div>
@@ -71,7 +71,7 @@ export function Interface() {
         <div className="about-img" />
         <div className="about-text">
           <span className="eyebrow">Nossa história</span>
-          <h2>Sobre a HazzyCury</h2>
+          <h2>Sobre a HazzeCury</h2>
           <div className="gold-divider" />
           <p>
             Nossa missão é elevar o estilo masculino com peças sob medida,

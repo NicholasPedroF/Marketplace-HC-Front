@@ -1,61 +1,105 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { login } from "@/services/authService";
-import "@/styles/Register.css";
+import "@/styles/Login.css";
 
 export function Login() {
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [error, setError] = useState(null);
   const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    email: "",
+    password: ""
+  });
+
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  }
+
+  function validateLogin() {
+    if (!form.email.trim()) {
+      return "Email é obrigatório.";
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(form.email)) {
+      return "Email inválido.";
+    }
+
+    if (!form.password.trim()) {
+      return "Senha é obrigatória.";
+    }
+
+    return null;
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
 
+    const validationError = validateLogin();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      const data = await login(form.email, form.password);
+      await login(form);
+      const savedUser = JSON.parse(localStorage.getItem("user"));
 
-      // salva o token retornado pela API
-      localStorage.setItem("token", data.token);
-
-      navigate("/home");
+      if (savedUser?.role === "ADMIN") {
+        navigate("/admin");
+      } else if (savedUser?.role === "CLIENT") {
+        navigate("/client");
+      } else {
+        navigate("/");
+      }
     } catch (err) {
-      setError("Email ou senha inválidos.");
+      setError(err.message || "Email ou senha inválidos.");
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
     <div className="auth-page">
       <div className="auth-box">
-        <h2>Entrar</h2>
+        <h2>Login</h2>
 
         <form onSubmit={handleSubmit}>
           <input
             type="email"
             name="email"
             placeholder="Email"
+            value={form.email}
             onChange={handleChange}
             required
           />
+
           <input
             type="password"
             name="password"
             placeholder="Senha"
+            value={form.password}
             onChange={handleChange}
             required
           />
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit">Entrar</button>
+          <button type="submit" disabled={loading}>
+            {loading ? "Entrando..." : "Entrar"}
+          </button>
         </form>
-
-        <Link to="/register">Não tem conta? Criar agora</Link>
       </div>
     </div>
   );
