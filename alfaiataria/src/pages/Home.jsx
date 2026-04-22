@@ -7,7 +7,7 @@ export function Home() {
 
       {/* HERO */}
       <section className="hero">
-        <h1>HazzyCury</h1>
+        <h1>HazzeCury</h1>
         <p>Alfaiataria moderna para homens de presença</p>
 
         <div className="hero-buttons">
@@ -65,7 +65,7 @@ export function Home() {
 
       {/* FOOTER */}
       <footer className="footer">
-        <p>© 2024 HazzeCury - Todos os direitos reservados</p>
+        <p>© 2026 HazzeCury - Todos os direitos reservados</p>
       </footer>
 
     </div>
