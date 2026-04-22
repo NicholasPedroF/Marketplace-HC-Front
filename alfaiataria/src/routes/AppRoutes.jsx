@@ -46,14 +46,14 @@ export function AppRoutes() {
         <Route path="/" element={<Home />} />
 
         {/* protegida por login */}
-        <Route
+        {/* <Route
           path="/client"
           element={
             <ProtectedRoute allowedRoles={[ROLES.CLIENT]}>
               <ClientArea />
             </ProtectedRoute>
           }
-        />
+        /> */}
 
         {/* protegida por role ADMIN */}
         <Route
