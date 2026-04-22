@@ -54,14 +54,14 @@ export function Login() {
 
     try {
       await login(form);
-      const savedUser = JSON.parse(localStorage.getItem("user"));
+       const savedUser = JSON.parse(localStorage.getItem("user"));
 
       if (savedUser?.role === "ADMIN") {
-        navigate("/admin");
+        navigate("/admin", { replace: true });
       } else if (savedUser?.role === "CLIENT") {
-        navigate("/client");
+        navigate("/client", { replace: true });
       } else {
-        navigate("/");
+        navigate("/", { replace: true });
       }
     } catch (err) {
       setError(err.message || "Email ou senha inválidos.");

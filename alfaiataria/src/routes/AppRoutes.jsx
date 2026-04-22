@@ -2,28 +2,22 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
+import { PublicRoute } from "@/routes/PublicRoute"; // 👈 novo import
 import { ROLES } from "@/constants/roles";
 
-// páginas temporárias
+// páginas
 import { Home } from "@/pages/Home";
 import { ClientArea } from "@/pages/ClientArea";
 import { AdminArea } from "@/pages/AdminArea";
-
-function PublicRoute({ children }) {
-  const token = localStorage.getItem("token");
-  const user = localStorage.getItem("user");
-
-  if (token && user) {
-    return <Navigate to="/" replace />;
-  }
-
-  return children;
-}
 
 export function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* redirect raiz */}
+        <Route path="/" element={<Navigate to="/home" replace />} />
+
         {/* públicas */}
         <Route
           path="/login"
@@ -43,19 +37,20 @@ export function AppRoutes() {
           }
         />
 
-        <Route path="/" element={<Home />} />
+        {/* home */}
+        <Route path="/home" element={<Home />} />
 
-        {/* protegida por login */}
-        {/* <Route
+        {/* CLIENT */}
+        <Route
           path="/client"
           element={
             <ProtectedRoute allowedRoles={[ROLES.CLIENT]}>
               <ClientArea />
             </ProtectedRoute>
           }
-        /> */}
+        />
 
-        {/* protegida por role ADMIN */}
+        {/* ADMIN */}
         <Route
           path="/admin"
           element={
@@ -66,7 +61,7 @@ export function AppRoutes() {
         />
 
         {/* fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
     </BrowserRouter>
   );
