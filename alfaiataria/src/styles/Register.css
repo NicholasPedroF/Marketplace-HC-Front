@@ -1,4 +1,10 @@
-/* FUNDO IGUAL AO HOME (consistência visual) */
+/* VARIÁVEIS DE COR (caso ainda não tenha) */
+:root {
+  --dourado: #d4af37;
+  --vinho-escuro: #4b0000;
+}
+
+/* FUNDO IGUAL AO HOME */
 .auth-page {
   height: 100vh;
   display: flex;
@@ -6,15 +12,15 @@
   align-items: center;
 
   background: 
-    url("https://images.unsplash.com/photo-1593030761757-71fae45fa0e7");
+    url("https://images.unsplash.com/photo-1593030761757-71fae45fa0e7") no-repeat center;
   background-size: cover;
-  background-position: center;
 }
 
 /* CARD DO FORM */
 .auth-box {
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(12px);
+
   padding: 30px;
   border-radius: 16px;
   width: 100%;
@@ -22,6 +28,20 @@
 
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: white;
+}
+
+/* TÍTULO */
+.auth-box h2 {
+  text-align: center;
+  margin-bottom: 15px;
+  color: var(--dourado);
+  font-weight: 500;
+}
+
+/* FORM */
+.auth-box form {
+  display: flex;
+  flex-direction: column;
 }
 
 /* INPUTS */
@@ -34,10 +54,17 @@
   border: 1px solid #ccc;
   background: transparent;
   color: white;
+  outline: none;
+  transition: 0.3s;
 }
 
 .auth-box input::placeholder {
   color: #bbb;
+}
+
+/* FOCO NOS INPUTS */
+.auth-box input:focus {
+  border-color: var(--dourado);
 }
 
 /* BOTÃO */
@@ -55,14 +82,21 @@
   transition: 0.3s;
 }
 
+/* HOVER BOTÃO */
 .auth-box button:hover {
   transform: scale(1.03);
+  opacity: 0.9;
 }
 
-/* LINK (tipo "já tem conta?") */
+/* LINK */
 .auth-box a {
   display: block;
   margin-top: 15px;
   text-align: center;
   color: var(--dourado);
+  text-decoration: none;
+}
+
+.auth-box a:hover {
+  text-decoration: underline;
 }

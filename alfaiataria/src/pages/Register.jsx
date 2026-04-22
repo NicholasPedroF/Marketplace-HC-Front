@@ -1,52 +1,107 @@
 import { useState } from "react";
-import { register } from "@/services/authService";
 import "@/styles/Register.css";
 
 export function Register() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    cpf: "",
+    cep: ""
+  });
 
-  async function handleSubmit(e) {
+  function formatCPF(value) {
+    return value
+      .replace(/\D/g, "")
+      .slice(0, 11)
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  }
+
+  function formatCEP(value) {
+    return value
+      .replace(/\D/g, "")
+      .slice(0, 8)
+      .replace(/(\d{5})(\d)/, "$1-$2");
+  }
+
+  function handleChange(e) {
+    let { name, value } = e.target;
+
+    if (name === "cpf") value = formatCPF(value);
+    if (name === "cep") value = formatCEP(value);
+
+    setForm({
+      ...form,
+      [name]: value
+    });
+  }
+
+  function handleSubmit(e) {
     e.preventDefault();
 
-    try {
-      const data = await register(name, email, password);
-      console.log("Usuário cadastrado:", data);
-    } catch (err) {
-      console.error(err.message);
-    }
+    const dataToSend = {
+      ...form,
+      cpf: form.cpf.replace(/\D/g, ""),
+      cep: form.cep.replace(/\D/g, "")
+    };
+
+    console.log(dataToSend);
   }
 
   return (
     <div className="auth-page">
       <div className="auth-box">
-        <h1>Criar conta</h1>
-        <p>Preencha os dados para começar</p>
+        <h2>Criar Conta</h2>
 
         <form onSubmit={handleSubmit}>
+
           <input
             type="text"
+            name="name"
             placeholder="Nome"
-            onChange={(e) => setName(e.target.value)}
+            onChange={handleChange}
+            required
           />
 
           <input
             type="email"
-            placeholder="E-mail"
-            onChange={(e) => setEmail(e.target.value)}
+            name="email"
+            placeholder="Email"
+            onChange={handleChange}
+            required
           />
 
           <input
             type="password"
+            name="password"
             placeholder="Senha"
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={handleChange}
+            required
+          />
+
+          <input
+            type="text"
+            name="cpf"
+            placeholder="CPF"
+            value={form.cpf}
+            onChange={handleChange}
+            required
+          />
+
+          <input
+            type="text"
+            name="cep"
+            placeholder="CEP"
+            value={form.cep}
+            onChange={handleChange}
+            required
           />
 
           <button type="submit">Cadastrar</button>
-        </form>
 
-        <a href="/login">Já tem conta? Entrar</a>
+        </form>
       </div>
     </div>
   );
