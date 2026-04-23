@@ -1,13 +1,17 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { Login } from "@/pages/Login";
-import { Register } from "@/pages/Register";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
-import { PublicRoute } from "@/routes/PublicRoute"; // 👈 novo import
+import { PublicRoute } from "@/routes/PublicRoute";
 import { ROLES } from "@/constants/roles";
 
-// páginas
+// públicas
+import { Login } from "@/pages/Login";
+import { Register } from "@/pages/Register";
 import { Home } from "@/pages/Home";
+
+// client
 import { ClientArea } from "@/pages/ClientArea";
+
+// admin
 import { AdminArea } from "@/pages/AdminArea";
 
 export function AppRoutes() {
@@ -19,6 +23,8 @@ export function AppRoutes() {
         <Route path="/" element={<Navigate to="/home" replace />} />
 
         {/* públicas */}
+        <Route path="/home" element={<Home />} />
+
         <Route
           path="/login"
           element={
@@ -37,15 +43,21 @@ export function AppRoutes() {
           }
         />
 
-        {/* home */}
-        <Route path="/home" element={<Home />} />
-
         {/* CLIENT */}
         <Route
-          path="/client"
+          path="/cart"
           element={
             <ProtectedRoute allowedRoles={[ROLES.CLIENT]}>
-              <ClientArea />
+              <div>Cart Page</div>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.CLIENT]}>
+              <div>Orders Page</div>
             </ProtectedRoute>
           }
         />
@@ -60,8 +72,45 @@ export function AppRoutes() {
           }
         />
 
+        <Route
+          path="/admin/products"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+              <div>Admin Products</div>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/categories"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+              <div>Admin Categories</div>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+              <div>Admin Users</div>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/orders"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+              <div>Admin Orders</div>
+            </ProtectedRoute>
+          }
+        />
+
         {/* fallback */}
         <Route path="*" element={<Navigate to="/home" replace />} />
+
       </Routes>
     </BrowserRouter>
   );

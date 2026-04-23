@@ -178,59 +178,60 @@ export function Register() {
   }
 
   function validateForm() {
-    const errors = {};
+  const errors = {};
 
-    if (!form.name.trim()) {
-      errors.name = "Nome é obrigatório.";
-    } else if (form.name.trim().length < 3) {
-      errors.name = "Nome deve ter pelo menos 3 caracteres.";
-    }
-
-    if (!form.email.trim()) {
-      errors.email = "Email é obrigatório.";
-    } else {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(form.email)) {
-        errors.email = "Email inválido.";
-      }
-    }
-
-    if (!form.password.trim()) {
-      errors.password = "Senha é obrigatória.";
-    } else if (form.password.length < 6) {
-      errors.password = "Senha deve ter pelo menos 6 caracteres.";
-    }
-
-    if (!form.confirmPassword.trim()) {
-      errors.confirmPassword = "Confirme a senha.";
-    } else if (form.password !== form.confirmPassword) {
-      errors.confirmPassword = "As senhas não coincidem.";
-    }
-
-    const phoneNumbers = form.phone.replace(/\D/g, "");
-    if (phoneNumbers.length < 10 || phoneNumbers.length > 11) {
-      errors.phone = "Telefone deve conter 10 ou 11 números.";
-    }
-
-    const cpfNumbers = form.cpf.replace(/\D/g, "");
-    if (cpfNumbers.length !== 11) {
-      errors.cpf = "CPF deve conter 11 números.";
-    }
-
-    const cepNumbers = form.cep.replace(/\D/g, "");
-    if (cepNumbers.length !== 8) {
-      errors.cep = "CEP deve conter 8 números.";
-    }
-
-    const numberValue = form.number.replace(/\D/g, "");
-    if (!form.number.trim()) {
-      errors.number = "Número é obrigatório.";
-    } else if (numberValue.length !== 10) {
-      errors.number = "Número deve conter exatamente 10 dígitos.";
-    }
-
-    return errors;
+  if (!form.name.trim()) {
+    errors.name = "Nome é obrigatório.";
+  } else if (form.name.trim().length < 3) {
+    errors.name = "Nome deve ter pelo menos 3 caracteres.";
   }
+
+  if (!form.email.trim()) {
+    errors.email = "Email é obrigatório.";
+  } else {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(form.email)) {
+      errors.email = "Email inválido.";
+    }
+  }
+
+  if (!form.password.trim()) {
+    errors.password = "Senha é obrigatória.";
+  } else if (form.password.length < 6) {
+    errors.password = "Senha deve ter pelo menos 6 caracteres.";
+  }
+
+  if (!form.confirmPassword.trim()) {
+    errors.confirmPassword = "Confirme a senha.";
+  } else if (form.password !== form.confirmPassword) {
+    errors.confirmPassword = "As senhas não coincidem.";
+  }
+
+  // TELEFONE OPCIONAL
+  const phoneNumbers = form.phone.replace(/\D/g, "");
+  if (phoneNumbers.length > 0 && (phoneNumbers.length < 10 || phoneNumbers.length > 11)) {
+    errors.phone = "Telefone deve conter 10 ou 11 números.";
+  }
+
+  // CPF OPCIONAL
+  const cpfNumbers = form.cpf.replace(/\D/g, "");
+  if (cpfNumbers.length > 0 && cpfNumbers.length !== 11) {
+    errors.cpf = "CPF deve conter 11 números.";
+  }
+
+  // CEP OBRIGATÓRIO
+  const cepNumbers = form.cep.replace(/\D/g, "");
+  if (cepNumbers.length !== 8) {
+    errors.cep = "CEP deve conter 8 números.";
+  }
+
+  // NÚMERO OBRIGATÓRIO (SEM REGRA DE TAMANHO)
+  if (!form.number.trim()) {
+    errors.number = "Número é obrigatório.";
+  }
+
+  return errors;
+}
 
   async function handleSubmit(e) {
     e.preventDefault();
