@@ -12,7 +12,13 @@ export function Register() {
     password: "",
     phone: "",
     cpf: "",
-    cep: ""
+    cep: "",
+    street: "",
+    number: "",
+    complement: "",
+    neighborhood: "",
+    city: "",
+    state: ""
   });
 
   const [error, setError] = useState(null);
@@ -41,44 +47,89 @@ export function Register() {
       .replace(/(\d{5})(\d)/, "$1-$2");
   }
 
+  async function fetchCep(cep) {
+    const cleanCep = cep.replace(/\D/g, "");
+
+    if (cleanCep.length !== 8) return;
+
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+      const data = await response.json();
+
+      if (data.erro) {
+        setError("CEP não encontrado.");
+
+        setForm((prev) => ({
+          ...prev,
+          street: "",
+          neighborhood: "",
+          city: "",
+          state: ""
+        }));
+
+        return;
+      }
+
+      setError(null);
+
+      setForm((prev) => ({
+        ...prev,
+        street: data.logradouro || "",
+        neighborhood: data.bairro || "",
+        city: data.localidade || "",
+        state: data.uf || ""
+      }));
+
+    } catch (error) {
+      console.error("Erro ao buscar CEP:", error);
+      setError("Erro ao buscar CEP.");
+    }
+  }
+
   function handleChange(e) {
     let { name, value } = e.target;
 
+    if (error) setError(null);
+
     if (name === "cpf") value = formatCPF(value);
-    if (name === "cep") value = formatCEP(value);
     if (name === "phone") value = formatPhone(value);
 
-    setForm((prevForm) => ({
-      ...prevForm,
+    if (name === "cep") {
+      value = formatCEP(value);
+
+      const cleanCep = value.replace(/\D/g, "");
+
+      if (cleanCep.length < 8) {
+        setForm((prev) => ({
+          ...prev,
+          street: "",
+          neighborhood: "",
+          city: "",
+          state: ""
+        }));
+      }
+
+      if (cleanCep.length === 8) {
+        fetchCep(cleanCep);
+      }
+    }
+
+    setForm((prev) => ({
+      ...prev,
       [name]: value
     }));
   }
 
   function validateForm() {
-    if (!form.name.trim()) {
-      return "Nome é obrigatório.";
-    }
+    if (!form.name.trim()) return "Nome é obrigatório.";
+    if (form.name.trim().length < 3) return "Nome deve ter pelo menos 3 caracteres.";
 
-    if (form.name.trim().length < 3) {
-      return "Nome deve ter pelo menos 3 caracteres.";
-    }
-
-    if (!form.email.trim()) {
-      return "Email é obrigatório.";
-    }
-
+    if (!form.email.trim()) return "Email é obrigatório.";
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(form.email)) {
-      return "Email inválido.";
-    }
+    if (!emailRegex.test(form.email)) return "Email inválido.";
 
-    if (!form.password.trim()) {
-      return "Senha é obrigatória.";
-    }
-
-    if (form.password.length < 6) {
-      return "A senha deve ter pelo menos 6 caracteres.";
-    }
+    if (!form.password.trim()) return "Senha é obrigatória.";
+    if (form.password.length < 6) return "Senha deve ter pelo menos 6 caracteres.";
 
     const phoneNumbers = form.phone.replace(/\D/g, "");
     if (phoneNumbers.length < 10 || phoneNumbers.length > 11) {
@@ -86,14 +137,12 @@ export function Register() {
     }
 
     const cpfNumbers = form.cpf.replace(/\D/g, "");
-    if (cpfNumbers.length !== 11) {
-      return "CPF deve conter 11 números.";
-    }
+    if (cpfNumbers.length !== 11) return "CPF deve conter 11 números.";
 
     const cepNumbers = form.cep.replace(/\D/g, "");
-    if (cepNumbers.length !== 8) {
-      return "CEP deve conter 8 números.";
-    }
+    if (cepNumbers.length !== 8) return "CEP deve conter 8 números.";
+
+    if (!form.number.trim()) return "Número é obrigatório.";
 
     return null;
   }
@@ -124,13 +173,19 @@ export function Register() {
         password: "",
         phone: "",
         cpf: "",
-        cep: ""
+        cep: "",
+        street: "",
+        number: "",
+        complement: "",
+        neighborhood: "",
+        city: "",
+        state: ""
       });
 
       navigate("/login");
     } catch (error) {
       setError(error?.message || "Erro ao cadastrar.");
-      console.error("Erro ao cadastrar:", error);
+      console.error(error);
     }
   }
 
@@ -140,59 +195,20 @@ export function Register() {
         <h2>Criar Conta</h2>
 
         <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            name="name"
-            placeholder="Nome"
-            value={form.name}
-            onChange={handleChange}
-            required
-          />
+          <input name="name" placeholder="Nome" value={form.name} onChange={handleChange} />
+          <input name="email" placeholder="Email" value={form.email} onChange={handleChange} />
+          <input type="password" name="password" placeholder="Senha" value={form.password} onChange={handleChange} />
+          <input name="phone" placeholder="Telefone" value={form.phone} onChange={handleChange} />
+          <input name="cpf" placeholder="CPF" value={form.cpf} onChange={handleChange} />
 
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
+          <input name="cep" placeholder="CEP" value={form.cep} onChange={handleChange} />
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Senha"
-            value={form.password}
-            onChange={handleChange}
-            required
-          />
-
-          <input
-            type="tel"
-            name="phone"
-            placeholder="Telefone"
-            value={form.phone}
-            onChange={handleChange}
-            required
-          />
-
-          <input
-            type="text"
-            name="cpf"
-            placeholder="CPF"
-            value={form.cpf}
-            onChange={handleChange}
-            required
-          />
-
-          <input
-            type="text"
-            name="cep"
-            placeholder="CEP"
-            value={form.cep}
-            onChange={handleChange}
-            required
-          />
+          <input name="street" placeholder="Rua" value={form.street} readOnly />
+          <input name="number" placeholder="Número" value={form.number} onChange={handleChange} />
+          <input name="complement" placeholder="Complemento (opcional)" value={form.complement} onChange={handleChange} />
+          <input name="neighborhood" placeholder="Bairro" value={form.neighborhood} readOnly />
+          <input name="city" placeholder="Cidade" value={form.city} readOnly />
+          <input name="state" placeholder="Estado" value={form.state} readOnly />
 
           {error && <p className="auth-error">{error}</p>}
 
