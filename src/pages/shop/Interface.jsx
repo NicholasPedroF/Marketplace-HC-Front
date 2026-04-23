@@ -1,9 +1,13 @@
 import { Link } from "react-router-dom";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 import "@/styles/Interface.css";
 
 export function Interface() {
   return (
     <div className="interface">
+
+      <Navbar />
 
       {/* HERO */}
       <section className="hero">
@@ -23,7 +27,7 @@ export function Interface() {
         </div>
       </section>
 
-      {/* MANIFESTO — faixa diagonal */}
+      {/* MANIFESTO */}
       <div className="manifesto-band">
         <p>"Veste-se bem quem conhece a si mesmo."</p>
       </div>
@@ -96,6 +100,8 @@ export function Interface() {
           </div>
         </div>
       </section>
+
+      <Footer />
 
     </div>
   );

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useCart } from "@/context/CartContext";
 import "@/styles/Navbar.css";
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { cart } = useCart();
 
   function handleLogout() {
     localStorage.removeItem("token");
@@ -31,12 +33,15 @@ export function Navbar() {
         <div className="navbar-actions">
           {token ? (
             <>
-              <Link to="/home" className="nav-icon" title="Carrinho">
+              <Link to="/cart" className="nav-icon cart-icon" title="Carrinho">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
                   <line x1="3" y1="6" x2="21" y2="6"/>
                   <path d="M16 10a4 4 0 01-8 0"/>
                 </svg>
+                {cart.length > 0 && (
+                  <span className="cart-badge">{cart.length}</span>
+                )}
               </Link>
               <button className="nav-logout" onClick={handleLogout}>Sair</button>
             </>
@@ -58,10 +63,16 @@ export function Navbar() {
         <Link to="/home" onClick={() => setMenuOpen(false)}>Coleção</Link>
         <Link to="/home" onClick={() => setMenuOpen(false)}>Produtos</Link>
         <Link to="/home" onClick={() => setMenuOpen(false)}>Sobre</Link>
-        {token
-          ? <button onClick={handleLogout}>Sair</button>
-          : <Link to="/login" onClick={() => setMenuOpen(false)}>Entrar</Link>
-        }
+        {token ? (
+          <>
+            <Link to="/cart" onClick={() => setMenuOpen(false)}>
+              Carrinho {cart.length > 0 && `(${cart.length})`}
+            </Link>
+            <button onClick={handleLogout}>Sair</button>
+          </>
+        ) : (
+          <Link to="/login" onClick={() => setMenuOpen(false)}>Entrar</Link>
+        )}
       </div>
     </nav>
   );
