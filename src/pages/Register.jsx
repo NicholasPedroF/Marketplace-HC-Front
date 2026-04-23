@@ -70,21 +70,40 @@ export function Register() {
         return;
       }
 
+      const brasilApiResponse = await fetch(`https://brasilapi.com.br/api/cep/v1/${cleanCep}`);
+
+    if (brasilApiResponse.ok) {
+      const brasilData = await brasilApiResponse.json();
+
       setError(null);
 
       setForm((prev) => ({
         ...prev,
-        street: data.logradouro || "",
-        neighborhood: data.bairro || "",
-        city: data.localidade || "",
-        state: data.uf || ""
+        street: brasilData.street || "",
+        neighborhood: brasilData.neighborhood || "",
+        city: brasilData.city || "",
+        state: brasilData.state || ""
       }));
 
-    } catch (error) {
-      console.error("Erro ao buscar CEP:", error);
-      setError("Erro ao buscar CEP.");
+      return;
     }
+
+    throw new Error("CEP não encontrado");
+
+  } catch (error) {
+    console.error("Erro ao buscar CEP:", error);
+
+    setError("CEP não encontrado.");
+
+    setForm((prev) => ({
+      ...prev,
+      street: "",
+      neighborhood: "",
+      city: "",
+      state: ""
+    }));
   }
+}
 
   function handleChange(e) {
     let { name, value } = e.target;
