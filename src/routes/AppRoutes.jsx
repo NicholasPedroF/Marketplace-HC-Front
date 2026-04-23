@@ -7,8 +7,10 @@ import { ROLES } from "@/constants/roles";
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
 import { Home } from "@/pages/Home";
+import { Interface } from "@/pages/shop/Interface";
 
 // client
+import { Cart } from "@/pages/shop/Cart";
 import { ClientArea } from "@/pages/ClientArea";
 
 // admin
@@ -19,11 +21,11 @@ export function AppRoutes() {
     <BrowserRouter>
       <Routes>
 
-        {/* redirect raiz */}
         <Route path="/" element={<Navigate to="/home" replace />} />
 
         {/* públicas */}
         <Route path="/home" element={<Home />} />
+        <Route path="/interface" element={<Interface />} />
 
         <Route
           path="/login"
@@ -48,7 +50,7 @@ export function AppRoutes() {
           path="/cart"
           element={
             <ProtectedRoute allowedRoles={[ROLES.CLIENT]}>
-              <div>Cart Page</div>
+              <Cart />
             </ProtectedRoute>
           }
         />
@@ -108,7 +110,6 @@ export function AppRoutes() {
           }
         />
 
-        {/* fallback */}
         <Route path="*" element={<Navigate to="/home" replace />} />
 
       </Routes>
