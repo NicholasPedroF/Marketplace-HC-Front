@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { MdEmail, MdLock } from "react-icons/md";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { login } from "@/services/authService";
 import "@/styles/Login.css";
 
@@ -11,8 +13,10 @@ export function Login() {
     password: ""
   });
 
-  const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [generalError, setGeneralError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -21,50 +25,59 @@ export function Login() {
       ...prev,
       [name]: value
     }));
+
+    setFieldErrors((prev) => ({
+      ...prev,
+      [name]: ""
+    }));
+
+    setGeneralError("");
   }
 
-  function validateLogin() {
-    if (!form.email.trim()) {
-      return "Email é obrigatório.";
-    }
+  function validateForm() {
+    const errors = {};
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(form.email)) {
-      return "Email inválido.";
+    if (!form.email.trim()) {
+      errors.email = "Email é obrigatório.";
+    } else {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(form.email)) {
+        errors.email = "Email inválido.";
+      }
     }
 
     if (!form.password.trim()) {
-      return "Senha é obrigatória.";
+      errors.password = "Senha é obrigatória.";
     }
 
-    return null;
+    return errors;
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError(null);
+    setGeneralError("");
 
-    const validationError = validateLogin();
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
+    const errors = validateForm();
+    setFieldErrors(errors);
+
+    if (Object.keys(errors).length > 0) return;
 
     setLoading(true);
 
     try {
       await login(form);
-       const savedUser = JSON.parse(localStorage.getItem("user"));
+
+      const savedUser = JSON.parse(localStorage.getItem("user"));
 
       if (savedUser?.role === "ADMIN") {
         navigate("/admin", { replace: true });
       } else if (savedUser?.role === "CLIENT") {
         navigate("/client", { replace: true });
       } else {
-        navigate("/", { replace: true });
+        navigate("/home", { replace: true });
       }
     } catch (err) {
-      setError(err.message || "Email ou senha inválidos.");
+      setGeneralError(err.message || "Email ou senha inválidos.");
     } finally {
       setLoading(false);
     }
@@ -72,33 +85,71 @@ export function Login() {
 
   return (
     <div className="auth-page">
-      <div className="auth-box">
+      <div className="auth-box login-box">
         <h2>Login</h2>
 
-        <form onSubmit={handleSubmit}>
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="auth-field">
+            <div className={`input-wrapper ${fieldErrors.email ? "input-error" : ""}`}>
+              <span className="input-icon">
+                <MdEmail />
+              </span>
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Senha"
-            value={form.password}
-            onChange={handleChange}
-            required
-          />
+              <div className="floating-field">
+                <input
+                  id="login-email"
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder=" "
+                />
+                <label htmlFor="login-email">Email</label>
+              </div>
+            </div>
 
-          {error && <p className="auth-error">{error}</p>}
+            {fieldErrors.email && <p className="field-error">{fieldErrors.email}</p>}
+          </div>
 
-          <button type="submit" disabled={loading}>
+          <div className="auth-field">
+            <div className={`input-wrapper ${fieldErrors.password ? "input-error" : ""}`}>
+              <span className="input-icon">
+                <MdLock />
+              </span>
+
+              <div className="floating-field">
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={form.password}
+                  onChange={handleChange}
+                  placeholder=" "
+                />
+                <label htmlFor="login-password">Senha</label>
+              </div>
+
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setShowPassword((prev) => !prev)}
+              >
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
+
+            {fieldErrors.password && <p className="field-error">{fieldErrors.password}</p>}
+          </div>
+
+          {generalError && <p className="auth-error">{generalError}</p>}
+
+          <button type="submit" disabled={loading} className="auth-submit">
             {loading ? "Entrando..." : "Entrar"}
           </button>
+
+          <p className="auth-link-text">
+            Não tem uma conta? <Link to="/register">Cadastre-se</Link>
+          </p>
         </form>
       </div>
     </div>
