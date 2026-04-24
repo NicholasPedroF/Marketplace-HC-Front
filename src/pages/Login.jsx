@@ -72,7 +72,7 @@ export function Login() {
       if (savedUser?.role === "ADMIN") {
         navigate("/admin", { replace: true });
       } else if (savedUser?.role === "CLIENT") {
-        navigate("/client", { replace: true });
+        navigate("/client/pages", { replace: true });
       } else {
         navigate("/home", { replace: true });
       }
