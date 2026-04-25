@@ -9,7 +9,7 @@ import { Home } from "@/pages/Home";
 import { ForgotPassword } from "@/pages/ForgotPassword";
 import { ResetPassword } from "@/pages/ResetPassword";
 
-import { ClientPages } from "@/pages/shop/ClientPages";
+import { ClientArea } from "@/pages/shop/ClientArea";
 import { AdminArea } from "@/pages/shop/AdminArea";
 
 export function AppRoutes() {
@@ -42,10 +42,10 @@ export function AppRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
 
         <Route
-          path="/client/pages"
+          path="/client"
           element={
             <ProtectedRoute allowedRoles={[ROLES.CLIENT]}>
-              <ClientPages />
+              <ClientArea />
             </ProtectedRoute>
           }
         />
