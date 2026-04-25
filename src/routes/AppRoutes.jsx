@@ -3,27 +3,21 @@ import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { PublicRoute } from "@/routes/PublicRoute";
 import { ROLES } from "@/constants/roles";
 
-// públicas
 import { Login } from "@/pages/Login";
 import { Register } from "@/pages/Register";
 import { Home } from "@/pages/Home";
+import { ForgotPassword } from "@/pages/ForgotPassword";
+import { ResetPassword } from "@/pages/ResetPassword";
 
-// client
-import { ClientArea } from "@/pages/ClientArea";
-import { ClientPages } from "@/pages/ClientPages";
-
-// admin
-import { AdminArea } from "@/pages/AdminArea";
+import { ClientPages } from "@/pages/shop/ClientPages";
+import { AdminArea } from "@/pages/shop/AdminArea";
 
 export function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-
-        {/* redirect raiz */}
         <Route path="/" element={<Navigate to="/home" replace />} />
 
-        {/* públicas */}
         <Route path="/home" element={<Home />} />
 
         <Route
@@ -44,7 +38,9 @@ export function AppRoutes() {
           }
         />
 
-        {/* CLIENT */}
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+
         <Route
           path="/client/pages"
           element={
@@ -72,7 +68,6 @@ export function AppRoutes() {
           }
         />
 
-        {/* ADMIN */}
         <Route
           path="/admin"
           element={
@@ -118,9 +113,7 @@ export function AppRoutes() {
           }
         />
 
-        {/* fallback */}
         <Route path="*" element={<Navigate to="/home" replace />} />
-
       </Routes>
     </BrowserRouter>
   );

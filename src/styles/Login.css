@@ -1,5 +1,7 @@
 :root {
   --dourado: #d4af37;
+  --dourado-claro: #e0c36d;
+  --dourado-escuro: #b8963f;
   --vinho-escuro: #4b0000;
   --texto-claro: #f5f5f5;
   --texto-suave: #b8b8b8;
@@ -21,13 +23,13 @@
   background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(12px);
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.16);
   color: var(--texto-claro);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .login-box {
-  max-width: 420px;
+  max-width: 500px;
   padding: 32px 28px;
 }
 
@@ -39,8 +41,22 @@
   font-weight: 700;
 }
 
+.auth-description {
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 22px;
+  color: var(--texto-suave);
+  line-height: 1.4;
+}
+
+.auth-box form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .auth-field {
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 
 .input-wrapper {
@@ -52,11 +68,8 @@
   border-radius: 14px;
   border: 1px solid rgba(212, 175, 55, 0.22);
   background: rgba(0, 0, 0, 0.18);
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s ease,
-    background 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease,
+    transform 0.25s ease, background 0.25s ease;
 }
 
 .input-wrapper:hover {
@@ -113,11 +126,8 @@
   color: var(--texto-suave);
   font-size: 0.98rem;
   pointer-events: none;
-  transition:
-    top 0.22s ease,
-    transform 0.22s ease,
-    font-size 0.22s ease,
-    color 0.22s ease;
+  transition: top 0.22s ease, transform 0.22s ease,
+    font-size 0.22s ease, color 0.22s ease;
 }
 
 .floating-field input:focus + label,
@@ -160,27 +170,33 @@
 }
 
 .auth-error {
-  margin: 16px 0 0;
+  margin: 0;
   text-align: center;
   color: var(--erro);
   font-size: 0.9rem;
   animation: fadeIn 0.2s ease;
 }
 
+.auth-success {
+  color: var(--dourado-claro);
+  font-size: 14px;
+  margin: 0;
+  text-align: center;
+  font-weight: 500;
+}
+
 .auth-submit {
   width: 100%;
-  margin-top: 26px;
+  margin-top: 8px;
   padding: 14px;
   border: none;
   border-radius: 14px;
-  background: var(--dourado);
-  color: var(--vinho-escuro);
+  background: linear-gradient(135deg, var(--dourado-escuro), var(--dourado-claro));
+  color: #1a1a1a;
   font-weight: 700;
   font-size: 1rem;
   cursor: pointer;
-  transition:
-    transform 0.25s ease,
-    opacity 0.25s ease,
+  transition: transform 0.25s ease, opacity 0.25s ease,
     box-shadow 0.25s ease;
 }
 
@@ -197,19 +213,138 @@
 }
 
 .auth-link-text {
-  margin-top: 18px;
+  margin-top: 10px;
   text-align: center;
   color: #ddd;
+  white-space: nowrap;
 }
 
-.auth-link-text a {
-  color: var(--dourado);
+.auth-link-text a,
+.login-options a,
+.forgot-password a {
+  position: relative;
+  font-size: 14px;
   text-decoration: none;
+  color: var(--dourado);
   font-weight: 600;
+  transition: color 0.25s ease;
 }
 
-.auth-link-text a:hover {
-  text-decoration: underline;
+.forgot-password {
+  text-align: right;
+  margin-top: -4px;
+  margin-bottom: 0;
+}
+
+.forgot-password a {
+  font-size: 14px;
+}
+
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -4px;
+  margin-bottom: 0;
+}
+
+.login-options a {
+  font-size: 14px;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+/* esconder checkbox padrão */
+.remember-me input {
+  display: none;
+}
+
+/* caixa custom */
+.custom-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(212, 175, 55, 0.5);
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+/* hover */
+.remember-me:hover .custom-checkbox {
+  border-color: var(--dourado);
+  transform: scale(1.05);
+}
+
+/* check */
+.custom-checkbox::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--dourado);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.2s ease;
+}
+
+/* quando marcado */
+.remember-me input:checked + .custom-checkbox {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: var(--dourado);
+}
+
+.remember-me input:checked + .custom-checkbox::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* texto */
+.remember-text {
+  transition: color 0.2s ease;
+}
+
+.remember-me:hover .remember-text {
+  color: var(--dourado);
+}
+
+.reset-expiration {
+  text-align: center;
+  font-size: 13px;
+  color: var(--texto-suave);
+  margin: -4px 0 6px;
+}
+
+.reset-link-button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  background: linear-gradient(135deg, var(--dourado-escuro), var(--dourado-claro));
+  color: #1a1a1a;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.22);
+  transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+}
+
+.reset-link-button:hover {
+  transform: translateY(-2px) scale(1.01);
+  opacity: 0.95;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
 }
 
 @keyframes fadeIn {
@@ -217,14 +352,53 @@
     opacity: 0;
     transform: translateY(-3px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-.auth-box form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+
+
+/* linha animada única */
+.auth-link-text a::after,
+.login-options a::after,
+.forgot-password a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 0%;
+  height: 0.8px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--dourado-claro),
+    transparent
+  );
+  transform: translateX(-50%);
+  opacity: 0.8;
+  transition: width 0.3s ease;
+}
+
+/* hover */
+.auth-link-text a:hover,
+.login-options a:hover,
+.forgot-password a:hover {
+  color: var(--dourado-claro);
+}
+
+/* animação */
+.auth-link-text a:hover::after,
+.login-options a:hover::after,
+.forgot-password a:hover::after {
+  width: 100%;
+}
+
+.cooldown-message {
+  text-align: center;
+  font-size: 14px;
+  color: var(--texto-suave);
+  margin: 0;
 }
