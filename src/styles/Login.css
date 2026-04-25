@@ -217,6 +217,7 @@
   text-align: center;
   color: #ddd;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .auth-link-text a,
@@ -371,11 +372,13 @@
   bottom: -4px;
   width: 0%;
   height: 0.8px;
+  text-decoration: none;
   background: linear-gradient(
     90deg,
     transparent,
     var(--dourado-claro),
     transparent
+    
   );
   transform: translateX(-50%);
   opacity: 0.8;
@@ -387,6 +390,7 @@
 .login-options a:hover,
 .forgot-password a:hover {
   color: var(--dourado-claro);
+  text-decoration: none;
 }
 
 /* animação */
@@ -394,6 +398,7 @@
 .login-options a:hover::after,
 .forgot-password a:hover::after {
   width: 100%;
+  text-decoration: none;
 }
 
 .cooldown-message {
