@@ -213,11 +213,15 @@ export function Register() {
     errors.phone = "Telefone deve conter 10 ou 11 números.";
   }
 
-  // CPF OPCIONAL
+  // CPF OBRIGATÓRIO
   const cpfNumbers = form.cpf.replace(/\D/g, "");
-  if (cpfNumbers.length > 0 && cpfNumbers.length !== 11) {
-    errors.cpf = "CPF deve conter 11 números.";
-  }
+
+if (!cpfNumbers) { 
+  // Verifica se está vazio ou se é apenas letras/símbolos que foram removidos
+  errors.cpf = "O CPF é obrigatório.";
+} else if (cpfNumbers.length !== 11) {
+  errors.cpf = "CPF deve conter 11 números.";
+}
 
   // CEP OBRIGATÓRIO
   const cepNumbers = form.cep.replace(/\D/g, "");
@@ -358,7 +362,7 @@ export function Register() {
                     onChange={handleChange}
                     placeholder=" "
                   />
-                  <label htmlFor="register-cpf">CPF (Opcional)</label>
+                  <label htmlFor="register-cpf">CPF (Obrigatório)</label>
                 </div>
               </div>
               {fieldErrors.cpf && <p className="field-error">{fieldErrors.cpf}</p>}

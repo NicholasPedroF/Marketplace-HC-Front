@@ -1,5 +1,14 @@
 const API_URL = `${import.meta.env.VITE_API_URL}/auth`;
 
+async function getErrorMessage(response, defaultMessage) {
+  try {
+    const errorData = await response.json();
+    return errorData.message || defaultMessage;
+  } catch {
+    return defaultMessage;
+  }
+}
+
 export async function register(data) {
   const response = await fetch(`${API_URL}/register`, {
     method: "POST",
@@ -10,19 +19,12 @@ export async function register(data) {
   });
 
   if (!response.ok) {
-    let errorMessage = "Erro ao cadastrar.";
-
-    try {
-      const errorData = await response.json();
-      errorMessage = errorData.message || errorMessage;
-    } catch {
-      
-    }
-
-    throw new Error(errorMessage);
+    const message = await getErrorMessage(response, "Erro ao cadastrar.");
+    throw new Error(message);
   }
 
   if (response.status === 204) return null;
+
   return await response.json();
 }
 
@@ -36,22 +38,61 @@ export async function login(data) {
   });
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Email ou senha inválidos.");
+    throw new Error("Email ou senha inválidos.");
   }
 
   const result = await response.json();
 
   localStorage.setItem("token", result.token);
 
-  localStorage.setItem("user", JSON.stringify({
-    id: result.id,
-    name: result.name,
-    email: result.email,
-    role: result.role
-  }));
+  localStorage.setItem(
+    "user",
+    JSON.stringify({
+      id: result.id,
+      name: result.name,
+      email: result.email,
+      role: result.role
+    })
+  );
 
   return result;
+}
+
+export async function forgotPassword(data) {
+  const response = await fetch(`${API_URL}/forgot-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  if (!response.ok) {
+    const message = await getErrorMessage(
+      response,
+      "Erro ao solicitar recuperação de senha."
+    );
+    throw new Error(message);
+  }
+
+  return await response.json();
+}
+
+export async function resetPassword(data) {
+  const response = await fetch(`${API_URL}/reset-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  if (!response.ok) {
+    const message = await getErrorMessage(response, "Erro ao redefinir senha.");
+    throw new Error(message);
+  }
+
+  return await response.json();
 }
 
 export function logout() {

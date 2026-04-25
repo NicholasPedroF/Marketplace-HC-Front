@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { MdEmail, MdLock } from "react-icons/md";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -13,10 +13,23 @@ export function Login() {
     password: ""
   });
 
+  const [rememberMe, setRememberMe] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("rememberedEmail");
+
+    if (savedEmail) {
+      setForm((prev) => ({
+        ...prev,
+        email: savedEmail
+      }));
+      setRememberMe(true);
+    }
+  }, []);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -67,6 +80,12 @@ export function Login() {
     try {
       await login(form);
 
+      if (rememberMe) {
+        localStorage.setItem("rememberedEmail", form.email);
+      } else {
+        localStorage.removeItem("rememberedEmail");
+      }
+
       const savedUser = JSON.parse(localStorage.getItem("user"));
 
       if (savedUser?.role === "ADMIN") {
@@ -76,8 +95,8 @@ export function Login() {
       } else {
         navigate("/home", { replace: true });
       }
-    } catch (err) {
-      setGeneralError(err.message || "Email ou senha inválidos.");
+    } catch {
+      setGeneralError("Email ou senha inválidos.");
     } finally {
       setLoading(false);
     }
@@ -141,15 +160,31 @@ export function Login() {
             {fieldErrors.password && <p className="field-error">{fieldErrors.password}</p>}
           </div>
 
+          <div className="login-options">
+            <label className="remember-me">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={() => setRememberMe((prev) => !prev)}
+                />
+
+                <span className="custom-checkbox"></span>
+
+                <span className="remember-text">Lembrar de mim</span>
+              </label>
+
+            <Link to="/forgot-password">Esqueceu a senha?</Link>
+          </div>
+
           {generalError && <p className="auth-error">{generalError}</p>}
 
           <button type="submit" disabled={loading} className="auth-submit">
             {loading ? "Entrando..." : "Entrar"}
           </button>
 
-          <p className="auth-link-text">
+          <div className="auth-link-text">
             Não tem uma conta? <Link to="/register">Cadastre-se</Link>
-          </p>
+          </div>
         </form>
       </div>
     </div>

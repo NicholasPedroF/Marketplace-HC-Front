@@ -319,3 +319,18 @@
     font-size: 1.75rem;
   }
 }
+
+.auth-link-text a,
+.forgot-password a {
+  text-decoration: none;
+  color: var(--dourado);
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* hover com glow */
+.auth-link-text a:hover,
+.forgot-password a:hover {
+  color: var(--dourado-claro);
+  text-shadow: 0 0 6px rgba(212, 175, 55, 0.4);
+}
