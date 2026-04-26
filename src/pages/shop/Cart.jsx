@@ -1,11 +1,17 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { StoreHeader } from "@/components/StoreHeader";
 import { useCart } from "@/context/CartContext";
 import { createOrder } from "@/services/clientService";
+import { useToast } from "@/context/ToastContext";
+import { formatPrice } from "@/utils/format";
 import "@/styles/pages/Cart.css";
 
 export function Cart() {
   const navigate = useNavigate();
+  const { showSuccess, showError } = useToast();
+
+  const [loading, setLoading] = useState(false);
 
   const {
     cart,
@@ -24,46 +30,37 @@ export function Cart() {
     }
   })();
 
-  function formatPrice(value) {
-    return Number(value || 0).toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL"
-    });
-  }
-
   async function handleCheckout() {
-    if (!cart.length) return;
+    if (!cart.length || loading || cartTotal <= 0) return;
 
-    // 👉 Usuário não logado
     if (!user) {
       navigate("/auth/identify", {
-        state: {
-          from: "/cart",
-          action: "checkout"
-        }
+        state: { from: "/cart", action: "checkout" }
       });
       return;
     }
 
     try {
-      // 👉 monta request pro backend
+      setLoading(true);
+
       const orderRequest = {
         items: cart.map((item) => ({
           productId: item.id,
-          quantity: item.quantity || 1
+          quantity: Math.max(1, Math.min(99, item.quantity || 1))
         }))
       };
 
       await createOrder(orderRequest);
 
-      // 👉 limpa carrinho
       clearCart();
 
-      // 👉 vai para pedidos
-      navigate("/client/orders");
-
+      showSuccess("Pedido realizado com sucesso 🎉", () => {
+        navigate("/client/orders");
+      });
     } catch (err) {
-      alert(err.message || "Erro ao finalizar pedido.");
+      showError(err.message || "Erro ao finalizar pedido.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -103,8 +100,12 @@ export function Cart() {
                     <div className="cart-actions">
                       <div className="quantity-control">
                         <button
+                          type="button"
                           onClick={() =>
-                            updateQuantity(item.id, (item.quantity || 1) - 1)
+                            updateQuantity(
+                              item.id,
+                              Math.max(1, (item.quantity || 1) - 1)
+                            )
                           }
                         >
                           -
@@ -113,8 +114,12 @@ export function Cart() {
                         <span>{item.quantity || 1}</span>
 
                         <button
+                          type="button"
                           onClick={() =>
-                            updateQuantity(item.id, (item.quantity || 1) + 1)
+                            updateQuantity(
+                              item.id,
+                              Math.min(99, (item.quantity || 1) + 1)
+                            )
                           }
                         >
                           +
@@ -122,6 +127,7 @@ export function Cart() {
                       </div>
 
                       <button
+                        type="button"
                         className="remove-button"
                         onClick={() => removeFromCart(item.id)}
                       >
@@ -136,7 +142,11 @@ export function Cart() {
                 </article>
               ))}
 
-              <button className="clear-cart-button" onClick={clearCart}>
+              <button
+                type="button"
+                className="clear-cart-button"
+                onClick={clearCart}
+              >
                 Limpar carrinho
               </button>
             </section>
@@ -154,8 +164,13 @@ export function Cart() {
                 <strong>{formatPrice(cartTotal)}</strong>
               </div>
 
-              <button onClick={handleCheckout}>
-                Finalizar compra
+              <button
+                type="button"
+                onClick={handleCheckout}
+                disabled={loading}
+                className={loading ? "loading" : ""}
+              >
+                {loading ? "Processando..." : "Finalizar compra"}
               </button>
             </aside>
           </div>

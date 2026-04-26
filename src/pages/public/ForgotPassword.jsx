@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MdEmail } from "react-icons/md";
 import { forgotPassword } from "@/services/authService";
+import { validateEmail } from "@/utils/validations";
 import "@/styles/pages/Login.css";
 
 const COOLDOWN_SECONDS = 180;
@@ -50,14 +51,8 @@ export function ForgotPassword() {
     return `${minutes}:${String(rest).padStart(2, "0")}`;
   }
 
-  function validateEmail() {
-    if (!email.trim()) return "Email é obrigatório.";
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailRegex.test(email)) return "Email inválido.";
-
-    return "";
+  function validateEmailField() {
+    return validateEmail(email);
   }
 
   async function handleSubmit(e) {
@@ -70,7 +65,7 @@ export function ForgotPassword() {
     setGeneralError("");
     setResetLink("");
 
-    const error = validateEmail();
+    const error = validateEmailField();
 
     if (error) {
       setFieldError(error);

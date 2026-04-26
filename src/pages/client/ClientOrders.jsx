@@ -1,20 +1,16 @@
 import { useEffect, useState } from "react";
 import { StoreHeader } from "@/components/StoreHeader";
 import { cancelMyOrder, getMyOrders } from "@/services/clientService";
+import { useToast } from "@/context/ToastContext";
+import { formatPrice } from "@/utils/format";
 import "@/styles/pages/ClientPages.css";
 
 export function ClientOrders() {
-  const [orders, setOrders] = useState([]);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const { showSuccess, showError } = useToast();
 
-  function formatPrice(value) {
-    return Number(value || 0).toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL"
-    });
-  }
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [cancelingOrderId, setCancelingOrderId] = useState(null);
 
   function formatStatus(status) {
     const map = {
@@ -32,12 +28,11 @@ export function ClientOrders() {
   async function loadOrders() {
     try {
       setLoading(true);
-      setError("");
 
       const data = await getMyOrders();
       setOrders(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message || "Erro ao carregar pedidos.");
+      showError(err.message || "Erro ao carregar pedidos.");
     } finally {
       setLoading(false);
     }
@@ -45,15 +40,16 @@ export function ClientOrders() {
 
   async function handleCancelOrder(orderId) {
     try {
-      setError("");
-      setMessage("");
+      setCancelingOrderId(orderId);
 
       await cancelMyOrder(orderId);
       await loadOrders();
 
-      setMessage("Pedido cancelado com sucesso.");
+      showSuccess("Pedido cancelado com sucesso.");
     } catch (err) {
-      setError(err.message || "Erro ao cancelar pedido.");
+      showError(err.message || "Erro ao cancelar pedido.");
+    } finally {
+      setCancelingOrderId(null);
     }
   }
 
@@ -83,9 +79,6 @@ export function ClientOrders() {
         <p className="client-page-description">
           Consulte, acompanhe e gerencie seus pedidos realizados na HazzeCury.
         </p>
-
-        {message && <div className="alert success">{message}</div>}
-        {error && <div className="alert error">{error}</div>}
 
         <div className="orders-list">
           {orders.map((order) => (
@@ -119,9 +112,12 @@ export function ClientOrders() {
               {["PENDING", "CONFIRMED"].includes(order.status) && (
                 <button
                   className="outline-button"
+                  disabled={cancelingOrderId === order.id}
                   onClick={() => handleCancelOrder(order.id)}
                 >
-                  Cancelar pedido
+                  {cancelingOrderId === order.id
+                    ? "Cancelando..."
+                    : "Cancelar pedido"}
                 </button>
               )}
             </article>

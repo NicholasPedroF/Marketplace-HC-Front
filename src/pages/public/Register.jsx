@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import {
   MdPerson,
   MdEmail,
@@ -15,10 +15,15 @@ import {
 } from "react-icons/md";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { register } from "@/services/authService";
+import { useToast } from "@/context/ToastContext";
+import { formatCPF, formatPhone, formatCEP, onlyNumbers } from "@/utils/format";
+import { validateRegisterForm } from "@/utils/validations";
 import "@/styles/pages/Register.css";
 
 export function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { showSuccess, showError } = useToast();
 
   const [form, setForm] = useState({
     name: "",
@@ -43,32 +48,19 @@ export function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [cepAutoFilled, setCepAutoFilled] = useState(false);
 
-  function formatPhone(value) {
-    return value
-      .replace(/\D/g, "")
-      .slice(0, 11)
-      .replace(/(\d{2})(\d)/, "($1) $2")
-      .replace(/(\d{5})(\d)/, "$1-$2");
-  }
+  useEffect(() => {
+    const emailFromIdentify = location.state?.email;
 
-  function formatCPF(value) {
-    return value
-      .replace(/\D/g, "")
-      .slice(0, 11)
-      .replace(/(\d{3})(\d)/, "$1.$2")
-      .replace(/(\d{3})(\d)/, "$1.$2")
-      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-  }
-
-  function formatCEP(value) {
-    return value
-      .replace(/\D/g, "")
-      .slice(0, 8)
-      .replace(/(\d{5})(\d)/, "$1-$2");
-  }
+    if (emailFromIdentify) {
+      setForm((prev) => ({
+        ...prev,
+        email: emailFromIdentify
+      }));
+    }
+  }, [location.state]);
 
   async function fetchCep(cep) {
-    const cleanCep = cep.replace(/\D/g, "");
+    const cleanCep = onlyNumbers(cep);
     if (cleanCep.length !== 8) return;
 
     try {
@@ -88,6 +80,7 @@ export function Register() {
             city: viaCepData.localidade || "",
             state: viaCepData.uf || ""
           }));
+
           return;
         }
       }
@@ -107,12 +100,15 @@ export function Register() {
           city: brasilData.city || "",
           state: brasilData.state || ""
         }));
+
         return;
       }
 
-      throw new Error("CEP não encontrado");
+      throw new Error("CEP não encontrado.");
     } catch {
-      setGeneralError("CEP não encontrado.");
+      const message = "CEP não encontrado.";
+      setGeneralError(message);
+      showError(message);
       setCepAutoFilled(false);
 
       setForm((prev) => ({
@@ -130,14 +126,15 @@ export function Register() {
 
     if (name === "cpf") value = formatCPF(value);
     if (name === "phone") value = formatPhone(value);
-    if (name === "number") value = value.replace(/\D/g, "").slice(0, 10);
+    if (name === "number") value = onlyNumbers(value).slice(0, 10);
 
     if (name === "cep") {
       value = formatCEP(value);
-      const cleanCep = value.replace(/\D/g, "");
+      const cleanCep = onlyNumbers(value);
 
       if (cleanCep.length < 8) {
         setCepAutoFilled(false);
+
         setForm((prev) => ({
           ...prev,
           street: "",
@@ -167,6 +164,7 @@ export function Register() {
 
   function getPasswordStrength(password) {
     let score = 0;
+
     if (password.length >= 6) score++;
     if (/[A-Z]/.test(password) || /[a-z]/.test(password)) score++;
     if (/\d/.test(password)) score++;
@@ -177,71 +175,11 @@ export function Register() {
     return "forte";
   }
 
-  function validateForm() {
-  const errors = {};
-
-  if (!form.name.trim()) {
-    errors.name = "Nome é obrigatório.";
-  } else if (form.name.trim().length < 3) {
-    errors.name = "Nome deve ter pelo menos 3 caracteres.";
-  }
-
-  if (!form.email.trim()) {
-    errors.email = "Email é obrigatório.";
-  } else {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(form.email)) {
-      errors.email = "Email inválido.";
-    }
-  }
-
-  if (!form.password.trim()) {
-    errors.password = "Senha é obrigatória.";
-  } else if (form.password.length < 6) {
-    errors.password = "Senha deve ter pelo menos 6 caracteres.";
-  }
-
-  if (!form.confirmPassword.trim()) {
-    errors.confirmPassword = "Confirme a senha.";
-  } else if (form.password !== form.confirmPassword) {
-    errors.confirmPassword = "As senhas não coincidem.";
-  }
-
-  // TELEFONE OPCIONAL
-  const phoneNumbers = form.phone.replace(/\D/g, "");
-  if (phoneNumbers.length > 0 && (phoneNumbers.length < 10 || phoneNumbers.length > 11)) {
-    errors.phone = "Telefone deve conter 10 ou 11 números.";
-  }
-
-  // CPF OBRIGATÓRIO
-  const cpfNumbers = form.cpf.replace(/\D/g, "");
-
-if (!cpfNumbers) { 
-  // Verifica se está vazio ou se é apenas letras/símbolos que foram removidos
-  errors.cpf = "O CPF é obrigatório.";
-} else if (cpfNumbers.length !== 11) {
-  errors.cpf = "CPF deve conter 11 números.";
-}
-
-  // CEP OBRIGATÓRIO
-  const cepNumbers = form.cep.replace(/\D/g, "");
-  if (cepNumbers.length !== 8) {
-    errors.cep = "CEP deve conter 8 números.";
-  }
-
-  // NÚMERO OBRIGATÓRIO (SEM REGRA DE TAMANHO)
-  if (!form.number.trim()) {
-    errors.number = "Número é obrigatório.";
-  }
-
-  return errors;
-}
-
   async function handleSubmit(e) {
     e.preventDefault();
     setGeneralError("");
 
-    const errors = validateForm();
+    const errors = validateRegisterForm(form);
     setFieldErrors(errors);
 
     if (Object.keys(errors).length > 0) return;
@@ -249,12 +187,12 @@ if (!cpfNumbers) {
     setLoading(true);
 
     const dataToSend = {
-      name: form.name,
-      email: form.email,
+      name: form.name.trim(),
+      email: form.email.trim(),
       password: form.password,
-      phone: form.phone.replace(/\D/g, ""),
-      cpf: form.cpf.replace(/\D/g, ""),
-      cep: form.cep.replace(/\D/g, ""),
+      phone: onlyNumbers(form.phone),
+      cpf: onlyNumbers(form.cpf),
+      cep: onlyNumbers(form.cep),
       street: form.street,
       number: form.number,
       complement: form.complement,
@@ -266,26 +204,19 @@ if (!cpfNumbers) {
     try {
       await register(dataToSend);
 
-      setForm({
-        name: "",
-        email: "",
-        password: "",
-        confirmPassword: "",
-        phone: "",
-        cpf: "",
-        cep: "",
-        street: "",
-        number: "",
-        complement: "",
-        neighborhood: "",
-        city: "",
-        state: ""
+      showSuccess("Conta criada com sucesso.", () => {
+        navigate("/login", {
+          replace: true,
+          state: {
+            email: form.email,
+            from: location.state?.from
+          }
+        });
       });
-
-      setCepAutoFilled(false);
-      navigate("/login");
     } catch (error) {
-      setGeneralError(error?.message || "Erro ao cadastrar.");
+      const message = error?.message || "Erro ao cadastrar.";
+      setGeneralError(message);
+      showError(message);
     } finally {
       setLoading(false);
     }
@@ -303,6 +234,7 @@ if (!cpfNumbers) {
             <div className="auth-field">
               <div className={`input-wrapper ${fieldErrors.name ? "input-error" : ""}`}>
                 <span className="input-icon"><MdPerson /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-name"
@@ -314,12 +246,14 @@ if (!cpfNumbers) {
                   <label htmlFor="register-name">Nome</label>
                 </div>
               </div>
+
               {fieldErrors.name && <p className="field-error">{fieldErrors.name}</p>}
             </div>
 
             <div className="auth-field">
               <div className={`input-wrapper ${fieldErrors.email ? "input-error" : ""}`}>
                 <span className="input-icon"><MdEmail /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-email"
@@ -331,12 +265,14 @@ if (!cpfNumbers) {
                   <label htmlFor="register-email">Email</label>
                 </div>
               </div>
+
               {fieldErrors.email && <p className="field-error">{fieldErrors.email}</p>}
             </div>
 
             <div className="auth-field">
               <div className={`input-wrapper ${fieldErrors.phone ? "input-error" : ""}`}>
                 <span className="input-icon"><MdPhone /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-phone"
@@ -348,12 +284,14 @@ if (!cpfNumbers) {
                   <label htmlFor="register-phone">Telefone (Opcional)</label>
                 </div>
               </div>
+
               {fieldErrors.phone && <p className="field-error">{fieldErrors.phone}</p>}
             </div>
 
             <div className="auth-field">
               <div className={`input-wrapper ${fieldErrors.cpf ? "input-error" : ""}`}>
                 <span className="input-icon"><MdBadge /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-cpf"
@@ -365,12 +303,14 @@ if (!cpfNumbers) {
                   <label htmlFor="register-cpf">CPF (Obrigatório)</label>
                 </div>
               </div>
+
               {fieldErrors.cpf && <p className="field-error">{fieldErrors.cpf}</p>}
             </div>
 
             <div className="auth-field">
               <div className={`input-wrapper ${fieldErrors.password ? "input-error" : ""}`}>
                 <span className="input-icon"><MdLock /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-password"
@@ -382,6 +322,7 @@ if (!cpfNumbers) {
                   />
                   <label htmlFor="register-password">Senha</label>
                 </div>
+
                 <button
                   type="button"
                   className="icon-button"
@@ -396,6 +337,7 @@ if (!cpfNumbers) {
                   <div className="password-strength-bar">
                     <div className={`password-strength-fill strength-${passwordStrength}`}></div>
                   </div>
+
                   <p className={`password-strength-text strength-${passwordStrength}`}>
                     Senha {passwordStrength}
                   </p>
@@ -408,6 +350,7 @@ if (!cpfNumbers) {
             <div className="auth-field">
               <div className={`input-wrapper ${fieldErrors.confirmPassword ? "input-error" : ""}`}>
                 <span className="input-icon"><MdLock /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-confirm-password"
@@ -419,6 +362,7 @@ if (!cpfNumbers) {
                   />
                   <label htmlFor="register-confirm-password">Confirmar senha</label>
                 </div>
+
                 <button
                   type="button"
                   className="icon-button"
@@ -427,6 +371,7 @@ if (!cpfNumbers) {
                   {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </div>
+
               {fieldErrors.confirmPassword && (
                 <p className="field-error">{fieldErrors.confirmPassword}</p>
               )}
@@ -435,6 +380,7 @@ if (!cpfNumbers) {
             <div className="auth-field">
               <div className={`input-wrapper ${fieldErrors.cep ? "input-error" : ""}`}>
                 <span className="input-icon"><MdLocationOn /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-cep"
@@ -446,12 +392,14 @@ if (!cpfNumbers) {
                   <label htmlFor="register-cep">CEP</label>
                 </div>
               </div>
+
               {fieldErrors.cep && <p className="field-error">{fieldErrors.cep}</p>}
             </div>
 
             <div className="auth-field">
               <div className={`input-wrapper ${fieldErrors.number ? "input-error" : ""}`}>
                 <span className="input-icon"><MdNumbers /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-number"
@@ -463,12 +411,14 @@ if (!cpfNumbers) {
                   <label htmlFor="register-number">Número</label>
                 </div>
               </div>
+
               {fieldErrors.number && <p className="field-error">{fieldErrors.number}</p>}
             </div>
 
             <div className="auth-field full-width">
               <div className="input-wrapper">
                 <span className="input-icon"><MdHome /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-street"
@@ -485,6 +435,7 @@ if (!cpfNumbers) {
             <div className="auth-field full-width">
               <div className="input-wrapper">
                 <span className="input-icon"><MdApartment /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-complement"
@@ -501,6 +452,7 @@ if (!cpfNumbers) {
             <div className="auth-field full-width">
               <div className="input-wrapper">
                 <span className="input-icon"><MdMap /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-neighborhood"
@@ -517,6 +469,7 @@ if (!cpfNumbers) {
             <div className="auth-field">
               <div className="input-wrapper">
                 <span className="input-icon"><MdLocationCity /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-city"
@@ -533,6 +486,7 @@ if (!cpfNumbers) {
             <div className="auth-field">
               <div className="input-wrapper">
                 <span className="input-icon"><MdMap /></span>
+
                 <div className="floating-field">
                   <input
                     id="register-state"

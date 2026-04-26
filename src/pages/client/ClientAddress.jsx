@@ -1,25 +1,26 @@
 import { useEffect, useState } from "react";
 import { StoreHeader } from "@/components/StoreHeader";
 import { getMyProfile } from "@/services/clientService";
+import { useToast } from "@/context/ToastContext";
+import { formatCEP } from "@/utils/format";
 import "@/styles/pages/ClientPages.css";
 
 export function ClientAddress() {
-  const [profile, setProfile] = useState(null);
-  const [error, setError] = useState("");
+  const { showError } = useToast();
 
-  function formatCEP(value) {
-    return String(value || "")
-      .replace(/\D/g, "")
-      .slice(0, 8)
-      .replace(/(\d{5})(\d)/, "$1-$2");
-  }
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   async function loadProfile() {
     try {
+      setLoading(true);
+
       const data = await getMyProfile();
       setProfile(data);
     } catch (err) {
-      setError(err.message || "Erro ao carregar endereço.");
+      showError(err.message || "Erro ao carregar endereço.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -27,22 +28,35 @@ export function ClientAddress() {
     loadProfile();
   }, []);
 
+  if (loading) {
+    return (
+      <>
+        <StoreHeader />
+
+        <main className="client-page">
+          <p className="loading-text">Carregando endereço...</p>
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <StoreHeader />
 
       <main className="client-page">
         <h1>Seu endereço</h1>
+
         <p className="client-page-description">
           Endereço cadastrado para entrega dos seus pedidos.
         </p>
 
-        {error && <div className="alert error">{error}</div>}
-
         <section className="profile-card">
           <div>
             <span>CEP</span>
-            <strong>{profile?.cep ? formatCEP(profile.cep) : "Não informado"}</strong>
+            <strong>
+              {profile?.cep ? formatCEP(profile.cep) : "Não informado"}
+            </strong>
           </div>
 
           <div>

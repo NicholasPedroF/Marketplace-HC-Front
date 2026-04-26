@@ -1,29 +1,15 @@
 import { useEffect, useState } from "react";
 import { StoreHeader } from "@/components/StoreHeader";
 import { getMyProfile } from "@/services/clientService";
+import { useToast } from "@/context/ToastContext";
+import { formatCPF, formatPhone } from "@/utils/format";
 import "@/styles/pages/ClientPages.css";
 
 export function ClientProfile() {
+  const { showError } = useToast();
+
   const [profile, setProfile] = useState(null);
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-
-  function formatCPF(value) {
-    return String(value || "")
-      .replace(/\D/g, "")
-      .slice(0, 11)
-      .replace(/(\d{3})(\d)/, "$1.$2")
-      .replace(/(\d{3})(\d)/, "$1.$2")
-      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-  }
-
-  function formatPhone(value) {
-    return String(value || "")
-      .replace(/\D/g, "")
-      .slice(0, 11)
-      .replace(/(\d{2})(\d)/, "($1) $2")
-      .replace(/(\d{5})(\d)/, "$1-$2");
-  }
 
   function formatRole(role) {
     if (role === "CLIENT") return "CLIENTE";
@@ -33,13 +19,12 @@ export function ClientProfile() {
 
   async function loadProfile() {
     try {
-      setError("");
       setLoading(true);
 
       const data = await getMyProfile();
       setProfile(data);
     } catch (err) {
-      setError(err.message || "Erro ao carregar perfil.");
+      showError(err.message || "Erro ao carregar perfil.");
     } finally {
       setLoading(false);
     }
@@ -67,11 +52,10 @@ export function ClientProfile() {
 
       <main className="client-page">
         <h1>Seu perfil</h1>
+
         <p className="client-page-description">
           Visualize os dados principais da sua conta.
         </p>
-
-        {error && <div className="alert error">{error}</div>}
 
         <section className="profile-card">
           <div className="profile-header">
@@ -98,13 +82,19 @@ export function ClientProfile() {
           <div>
             <span>Telefone</span>
             <strong>
-              {profile?.phone ? formatPhone(profile.phone) : "Não informado"}
+              {profile?.phone
+                ? formatPhone(profile.phone)
+                : "Não informado"}
             </strong>
           </div>
 
           <div>
             <span>CPF</span>
-            <strong>{profile?.cpf ? formatCPF(profile.cpf) : "Não informado"}</strong>
+            <strong>
+              {profile?.cpf
+                ? formatCPF(profile.cpf)
+                : "Não informado"}
+            </strong>
           </div>
 
           <div>

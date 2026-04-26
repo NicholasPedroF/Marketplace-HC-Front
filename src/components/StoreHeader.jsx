@@ -6,6 +6,7 @@ import {
   MdPerson,
   MdLogout,
   MdListAlt,
+  MdReceiptLong,
   MdHome
 } from "react-icons/md";
 import { IoMdStar } from "react-icons/io";
@@ -35,22 +36,14 @@ export function StoreHeader() {
   useEffect(() => {
     if (cartCount > previousCartCount.current) {
       setCartAnimate(true);
-
-      const timer = setTimeout(() => {
-        setCartAnimate(false);
-      }, 320);
-
-      previousCartCount.current = cartCount;
-      return () => clearTimeout(timer);
+      setTimeout(() => setCartAnimate(false), 300);
     }
-
     previousCartCount.current = cartCount;
   }, [cartCount]);
 
   function handleLogout() {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-
     navigate("/home", { replace: true });
   }
 
@@ -65,90 +58,131 @@ export function StoreHeader() {
     }, 180);
   }
 
+  const isAdmin = user?.role === "ADMIN";
+
   return (
     <header className="store-header">
       <div className="header-top">
-        <div className="logo" onClick={() => navigate("/home")}>
+
+        {/* LOGO */}
+        <div
+          className="logo"
+          onClick={() => navigate(isAdmin ? "/admin" : "/home")}
+        >
           <img src="/logohc.png" alt="HazzeCury" />
         </div>
 
-        <div className="search-box">
-          <input placeholder="Buscar produtos..." />
-          <button>
-            <MdSearch />
-          </button>
-        </div>
+        {/* SEARCH (somente cliente) */}
+        {!isAdmin && (
+          <div className="search-box">
+            <input placeholder="Buscar produtos..." />
+            <button>
+              <MdSearch />
+            </button>
+          </div>
+        )}
 
         <div className="header-actions">
+
+          {/* ACCOUNT */}
           <div
             className="account"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
-            <span>
-              {user ? `Olá, ${user.name}` : "Olá, entre ou cadastre-se"}
-            </span>
+          <div className="account-label">
+            <MdPerson />
 
-            <strong>Contas e Listas</strong>
+            <div>
+              <span>
+                {user ? `Olá, ${user.name}` : "Olá, entre ou cadastre-se"}
+              </span>
 
-            {menuOpen && (
-              <div className="dropdown">
-                {!user ? (
-                  <div className="dropdown-login public-only">
-                    <button
-                      className="login-button"
-                      onClick={() => navigate("/login")}
-                    >
-                      Faça seu login
-                    </button>
+              <strong>
+                {isAdmin ? "Administrador" : "Contas e Listas"}
+              </strong>
+            </div>
+          </div>
 
-                    <p>
-                      Cliente novo?{" "}
-                      <span onClick={() => navigate("/register")}>
-                        Comece aqui
-                      </span>
-                    </p>
-                  </div>
-                ) : (
-                  <div className="dropdown-section">
-                    <h4>Sua conta</h4>
+          {menuOpen && (
+            <div className="dropdown">
+              {!user && (
+                <div className="dropdown-login">
+                  <button
+                    className="login-button"
+                    onClick={() => navigate("/auth/identify")}
+                  >
+                    Faça seu login
+                  </button>
 
-                    <button onClick={() => navigate("/client/profile")}>
-                      <MdPerson /> Seu perfil
-                    </button>
+                  <p>
+                    Cliente novo?{" "}
+                    <span onClick={() => navigate("/auth/identify")}>
+                      Comece aqui
+                    </span>
+                  </p>
 
-                    <button onClick={() => navigate("/client/orders")}>
-                      <MdListAlt /> Seus pedidos
-                    </button>
+                  <div className="dropdown-divider"></div>
+                </div>
+              )}
 
-                    <button onClick={() => navigate("/client/address")}>
-                      <MdHome /> Seu endereço
-                    </button>
-
-                    <button onClick={() => navigate("/client/wishlist")}>
-                      <IoMdStar /> Lista de desejos
-                    </button>
-
+              {user && (
+                <div className="dropdown-section">
+                  {isAdmin ? (
                     <button onClick={handleLogout}>
                       <MdLogout /> Sair
                     </button>
-                  </div>
-                )}
+                  ) : (
+                    <>
+                      <button onClick={() => navigate("/client/profile")}>
+                        <MdPerson /> Seu perfil
+                      </button>
+
+                      <button onClick={() => navigate("/client/orders")}>
+                        <MdListAlt /> Seus pedidos
+                      </button>
+
+                      <button onClick={() => navigate("/client/address")}>
+                        <MdHome /> Seu endereço
+                      </button>
+
+                      <button onClick={() => navigate("/client/wishlist")}>
+                        <IoMdStar /> Lista de desejos
+                      </button>
+
+                      <button onClick={handleLogout}>
+                        <MdLogout /> Sair
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+          {/* CLIENT ONLY */}
+          {!isAdmin && (
+            <>
+              <div
+                className="orders"
+                onClick={() => navigate("/client/orders")}>
+                  <MdReceiptLong />
+                <strong>Pedidos</strong>
               </div>
-            )}
-          </div>
 
-          <div className="orders" onClick={() => navigate("/client/orders")}>
-            <strong>Pedidos</strong>
-          </div>
+              <div className="cart" onClick={() => navigate("/cart")}>
+                <MdShoppingCart />
+                <strong>Carrinho</strong>
 
-          <div className="cart" onClick={() => navigate("/cart")}>
-            <MdShoppingCart />
-            <strong>Carrinho</strong>
-            <span className={`cart-count ${cartAnimate ? "cart-count-pop" : ""}`}>
-              {cartCount}
-            </span>
-          </div>
+                <span
+                  className={`cart-count ${cartAnimate ? "cart-count-pop" : ""}`}
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </header>

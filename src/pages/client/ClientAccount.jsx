@@ -14,8 +14,16 @@ export function ClientAccount() {
       <main className="client-page">
         <h1>Sua Conta</h1>
 
+        <p className="client-page-description">
+          Gerencie suas informações, pedidos e preferências.
+        </p>
+
         <div className="account-cards">
-          <button className="account-card" onClick={() => navigate("/client/orders")}>
+
+          <button
+            className="account-card"
+            onClick={() => navigate("/client/orders")}
+          >
             <div className="account-card-icon">
               <MdReceiptLong />
             </div>
@@ -26,7 +34,10 @@ export function ClientAccount() {
             </div>
           </button>
 
-          <button className="account-card" onClick={() => navigate("/client/profile")}>
+          <button
+            className="account-card"
+            onClick={() => navigate("/client/profile")}
+          >
             <div className="account-card-icon">
               <MdPerson />
             </div>
@@ -37,26 +48,34 @@ export function ClientAccount() {
             </div>
           </button>
 
-          <button className="account-card" onClick={() => navigate("/client/address")}>
+          <button
+            className="account-card"
+            onClick={() => navigate("/client/address")}
+          >
             <div className="account-card-icon">
               <MdHome />
             </div>
 
             <div>
               <h3>Seu endereço</h3>
-              <p>Consultar endereço de entrega cadastrado na sua conta.</p>
+              <p>Consultar endereço de entrega cadastrado.</p>
             </div>
           </button>
 
-          <button className="account-card" onClick={() => navigate("/client/wishlist")}>
+          <button
+            className="account-card"
+            onClick={() => navigate("/client/wishlist")}
+          >
             <div className="account-card-icon">
               <IoMdStar />
             </div>
+
             <div>
               <h3>Lista de desejos</h3>
-              <p>Visualizar produtos salvos para comprar futuramente.</p>
+              <p>Produtos salvos para comprar futuramente.</p>
             </div>
           </button>
+
         </div>
       </main>
     </>
