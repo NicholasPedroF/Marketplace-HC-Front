@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MdEmail } from "react-icons/md";
 import { forgotPassword } from "@/services/authService";
-import "@/styles/Login.css";
+import "@/styles/pages/Login.css";
 
 const COOLDOWN_SECONDS = 180;
 const COOLDOWN_STORAGE_PREFIX = "resetPasswordCooldownExpiresAt_";

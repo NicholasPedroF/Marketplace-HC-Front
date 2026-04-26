@@ -9,6 +9,19 @@ async function getErrorMessage(response, defaultMessage) {
   }
 }
 
+export async function checkEmail(email) {
+  const response = await fetch(
+    `${API_URL}/check-email?email=${encodeURIComponent(email)}`
+  );
+
+  if (!response.ok) {
+    const message = await getErrorMessage(response, "Erro ao verificar email.");
+    throw new Error(message);
+  }
+
+  return await response.json();
+}
+
 export async function register(data) {
   const response = await fetch(`${API_URL}/register`, {
     method: "POST",

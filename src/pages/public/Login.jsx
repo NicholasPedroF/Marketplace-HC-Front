@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { MdEmail, MdLock } from "react-icons/md";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { login } from "@/services/authService";
-import "@/styles/Login.css";
+import "@/styles/pages/Login.css";
 
 export function Login() {
   const navigate = useNavigate();
@@ -80,6 +80,7 @@ export function Login() {
     try {
       await login(form);
 
+      // Salvar email apenas se "Lembrar de mim" estiver marcado
       if (rememberMe) {
         localStorage.setItem("rememberedEmail", form.email);
       } else {
