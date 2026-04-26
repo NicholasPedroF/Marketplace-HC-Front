@@ -1,12 +1,16 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { MdEmail, MdLock } from "react-icons/md";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { login } from "@/services/authService";
+import { useToast } from "@/context/ToastContext";
+import { validateLoginForm } from "@/utils/validations";
 import "@/styles/pages/Login.css";
 
 export function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { showSuccess, showError } = useToast();
 
   const [form, setForm] = useState({
     email: "",
@@ -20,7 +24,16 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
+    const emailFromIdentify = location.state?.email;
     const savedEmail = localStorage.getItem("rememberedEmail");
+
+    if (emailFromIdentify) {
+      setForm((prev) => ({
+        ...prev,
+        email: emailFromIdentify
+      }));
+      return;
+    }
 
     if (savedEmail) {
       setForm((prev) => ({
@@ -29,7 +42,7 @@ export function Login() {
       }));
       setRememberMe(true);
     }
-  }, []);
+  }, [location.state]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -47,30 +60,11 @@ export function Login() {
     setGeneralError("");
   }
 
-  function validateForm() {
-    const errors = {};
-
-    if (!form.email.trim()) {
-      errors.email = "Email é obrigatório.";
-    } else {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(form.email)) {
-        errors.email = "Email inválido.";
-      }
-    }
-
-    if (!form.password.trim()) {
-      errors.password = "Senha é obrigatória.";
-    }
-
-    return errors;
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     setGeneralError("");
 
-    const errors = validateForm();
+    const errors = validateLoginForm(form);
     setFieldErrors(errors);
 
     if (Object.keys(errors).length > 0) return;
@@ -80,7 +74,6 @@ export function Login() {
     try {
       await login(form);
 
-      // Salvar email apenas se "Lembrar de mim" estiver marcado
       if (rememberMe) {
         localStorage.setItem("rememberedEmail", form.email);
       } else {
@@ -89,15 +82,27 @@ export function Login() {
 
       const savedUser = JSON.parse(localStorage.getItem("user"));
 
-      if (savedUser?.role === "ADMIN") {
-        navigate("/admin", { replace: true });
-      } else if (savedUser?.role === "CLIENT") {
-        navigate("/client/pages", { replace: true });
-      } else {
-        navigate("/home", { replace: true });
-      }
+      showSuccess("Login realizado com sucesso.", () => {
+        const redirectFromIdentify = location.state?.from;
+
+        if (redirectFromIdentify) {
+          navigate(redirectFromIdentify, { replace: true });
+          return;
+        }
+
+        if (savedUser?.role === "ADMIN") {
+          navigate("/admin", { replace: true });
+        } else if (savedUser?.role === "CLIENT") {
+          navigate("/client", { replace: true });
+        } else {
+          navigate("/home", { replace: true });
+        }
+      });
+
     } catch {
-      setGeneralError("Email ou senha inválidos.");
+      const message = "Email ou senha inválidos.";
+      setGeneralError(message);
+      showError(message);
     } finally {
       setLoading(false);
     }
@@ -163,16 +168,14 @@ export function Login() {
 
           <div className="login-options">
             <label className="remember-me">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={() => setRememberMe((prev) => !prev)}
-                />
-
-                <span className="custom-checkbox"></span>
-
-                <span className="remember-text">Lembrar de mim</span>
-              </label>
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={() => setRememberMe((prev) => !prev)}
+              />
+              <span className="custom-checkbox"></span>
+              <span className="remember-text">Lembrar de mim</span>
+            </label>
 
             <Link to="/forgot-password">Esqueceu a senha?</Link>
           </div>

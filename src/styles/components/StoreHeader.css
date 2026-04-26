@@ -1,11 +1,12 @@
 .store-header {
   width: 100%;
-  background: #0f0b08;
-  color: #fff8ef;
-  font-family: Arial, sans-serif;
+  background: var(--vinho-escuro);
+  color: var(--branco-puro);
+  font-family: "Raleway", sans-serif;
   position: sticky;
   top: 0;
   z-index: 100;
+  border-bottom: 1px solid rgba(184, 146, 42, 0.25);
 }
 
 .header-top {
@@ -27,8 +28,9 @@
 .logo img {
   width: auto;
   object-fit: contain;
-  height: 90px;
+  height: 105px;
   margin-top: 4px;
+  margin-left: 10px;
 }
 
 .search-box {
@@ -36,9 +38,9 @@
   display: flex;
   height: 42px;
   max-width: 860px;
-
-  margin-left: 85px;
+  margin-left: 60px;
   margin-right: auto;
+  border: 1px solid rgba(184, 146, 42, 0.35);
 }
 
 .search-box input {
@@ -47,11 +49,13 @@
   border: none;
   outline: none;
   font-size: 0.95rem;
+  background: var(--branco-puro);
+  color: #1f1712;
 }
 
 .search-box button {
   width: 52px;
-  background: #c9a26a;
+  background: var(--dourado);
   border: none;
   cursor: pointer;
   display: grid;
@@ -61,7 +65,7 @@
 }
 
 .search-box button:hover {
-  filter: brightness(1.06);
+  background: var(--dourado-claro);
 }
 
 .header-actions {
@@ -71,10 +75,15 @@
   margin-left: auto;
 }
 
+.account,
+.orders,
+.cart {
+  cursor: pointer;
+  padding: 10px;
+}
+
 .account {
   position: relative;
-  padding: 10px;
-  cursor: pointer;
 }
 
 .account::after {
@@ -89,20 +98,23 @@
 .account span,
 .orders span {
   font-size: 12px;
-  color: #d8c4aa;
+  color: rgba(237, 232, 223, 0.7);
 }
 
 .account strong,
-.orders strong {
+.orders strong,
+.cart strong {
   display: block;
-  color: #fff8ef;
-  font-size: 0.95rem;
+  color: var(--branco-puro);
+  font-size: 0.9rem;
+  font-family: "Cinzel", serif;
+  letter-spacing: 0.08em;
 }
 
 .account:hover strong,
 .orders:hover strong,
 .cart:hover strong {
-  color: #c9a26a;
+  color: var(--dourado-claro);
 }
 
 .dropdown {
@@ -111,14 +123,14 @@
   right: 0;
   margin-top: 6px;
   width: 285px;
-  background: #ffffff;
+  background: var(--branco-puro);
   color: #1f1712;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: 0;
   z-index: 200;
   animation: fadeIn 0.15s ease;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
-  border: 1px solid #e7e7e7;
+  border: 1px solid rgba(184, 146, 42, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
 
 .dropdown-login {
@@ -128,19 +140,18 @@
 
 .login-button {
   width: 100%;
-  background: #d29506;
-  border: 1px solid #d29506;
+  background: transparent;
+  border: 1px solid var(--dourado);
   color: #1f1712;
   padding: 10px;
-  font-weight: 800;
-  border-radius: 6px;
+  font-family: "Cinzel", serif;
+  font-weight: 700;
   cursor: pointer;
   transition: 0.2s;
 }
 
 .login-button:hover {
-  background: #c9a26a;
-  border-color: #c9a26a;
+  background: var(--dourado);
 }
 
 .dropdown-login p {
@@ -150,24 +161,18 @@
 }
 
 .dropdown-login span {
-  color: #d29506;   /* dourado do seu tema */
+  color: var(--dourado);
   font-weight: 900;
   cursor: pointer;
 }
 
 .dropdown-login span:hover {
-  color: #554236;
-  
+  color: var(--vinho-claro);
   text-decoration: underline;
 }
 
 .dropdown-section {
-  margin-top: 10px;
-}
-
-.dropdown-section h4 {
-  margin: 0 0 10px;
-  font-size: 1rem;
+  margin-top: 0;
 }
 
 .dropdown-section button {
@@ -177,9 +182,8 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
   color: #1f1712;
-  border-radius: 6px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -187,35 +191,22 @@
 }
 
 .dropdown-section button:hover {
-  background: #f5e9d8;
-  border-color: #c9a26a;
-  color: #0f0b08;
-}
-
-.orders {
-  cursor: pointer;
-  padding: 10px;
+  background: rgba(184, 146, 42, 0.12);
+  border-color: var(--dourado);
 }
 
 .cart {
   display: flex;
   align-items: center;
   gap: 8px;
-  cursor: pointer;
-  padding: 10px;
 }
 
 .cart svg {
   font-size: 1.8rem;
 }
 
-.cart strong {
-  color: #fff8ef;
-  font-size: 0.9rem;
-}
-
 .cart-count {
-  background: #c9a26a;
+  background: var(--dourado);
   color: #1f1712;
   padding: 3px 10px;
   border-radius: 999px;
@@ -226,7 +217,6 @@
   align-items: center;
   justify-content: center;
   min-width: 24px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s ease;
 }
 
@@ -235,17 +225,9 @@
 }
 
 @keyframes cartPop {
-  0% {
-    transform: scale(1);
-  }
-
-  45% {
-    transform: scale(1.35);
-  }
-
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  45% { transform: scale(1.35); }
+  100% { transform: scale(1); }
 }
 
 @keyframes fadeIn {
@@ -279,7 +261,7 @@
   }
 
   .account strong {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 
   .account span {
@@ -288,6 +270,7 @@
 
   .search-box {
     height: 38px;
+    margin-left: 20px;
   }
 }
 
@@ -303,4 +286,74 @@
   .dropdown {
     right: -70px;
   }
+}
+
+.account-label svg,
+.orders svg,
+.cart svg {
+  color: var(--branco-puro);
+  font-size: 2rem;
+}
+
+.account-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.orders,
+.cart {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* barras translúcidas alaranjadas */
+.orders {
+  border-left: 1px solid rgba(184, 146, 42, 0.35);
+  border-right: 1px solid rgba(184, 146, 42, 0.35);
+  padding-left: 28px;
+  padding-right: 28px;
+}
+
+.cart {
+  padding-left: 10px;
+}
+
+/* número do carrinho mais grosso */
+.cart-count {
+  background: var(--dourado);
+  color: #1f1712;
+
+  font-weight: 1000;
+  font-size: 1.1rem;
+
+  min-width: 33px;
+  height: 28px;
+  padding: 0 8px;
+
+  border-radius: 999px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+/* texto alinhado */
+.account-label div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.account-label strong,
+.orders strong,
+.cart strong {
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }

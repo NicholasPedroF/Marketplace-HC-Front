@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { MdLock } from "react-icons/md";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { resetPassword } from "@/services/authService";
+import { validatePassword, validateConfirmPassword } from "@/utils/validations";
 import "@/styles/pages/Login.css";
 
 export function ResetPassword() {
@@ -49,17 +50,14 @@ export function ResetPassword() {
   function validateForm() {
     const errors = {};
 
-    if (!form.newPassword.trim()) {
-      errors.newPassword = "Nova senha é obrigatória.";
-    } else if (form.newPassword.length < 6) {
-      errors.newPassword = "A senha deve ter no mínimo 6 caracteres.";
-    }
+    const passwordError = validatePassword(form.newPassword);
+    if (passwordError) errors.newPassword = passwordError;
 
-    if (!form.confirmPassword.trim()) {
-      errors.confirmPassword = "Confirme sua nova senha.";
-    } else if (form.newPassword !== form.confirmPassword) {
-      errors.confirmPassword = "As senhas não coincidem.";
-    }
+    const confirmPasswordError = validateConfirmPassword(
+      form.newPassword,
+      form.confirmPassword
+    );
+    if (confirmPasswordError) errors.confirmPassword = confirmPasswordError;
 
     return errors;
   }

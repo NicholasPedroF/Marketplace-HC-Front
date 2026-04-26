@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MdEmail } from "react-icons/md";
 import { checkEmail } from "@/services/authService";
+import { validateEmail } from "@/utils/validations";
 import "@/styles/pages/IdentifyAccount.css";
 
 export function IdentifyAccount() {
@@ -19,19 +20,23 @@ export function IdentifyAccount() {
     e.preventDefault();
     setError("");
 
-    if (!email.trim()) {
-      setError("Informe seu email para continuar.");
+    const validationError = validateEmail(email);
+
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
     setLoading(true);
 
     try {
-      const data = await checkEmail(email);
+      const cleanEmail = email.trim();
+
+      const data = await checkEmail(cleanEmail);
 
       if (data.exists) {
         navigate("/login", {
-          state: { email, from },
+          state: { email: cleanEmail, from },
           replace: true
         });
       } else {
@@ -45,28 +50,41 @@ export function IdentifyAccount() {
   }
 
   return (
-    <div className="identify-page">
-      <div className="identify-card">
-        <h1>Entrar ou criar conta</h1>
-        <p>
-          Informe seu email para continuar comprando na HazzeCury.
+    <div className="auth-page">
+      <div className="auth-box login-box">
+        <h2>Entrar ou criar conta</h2>
+
+        <p className="auth-description">
+          Informe seu email para continuar sua compra.
         </p>
 
         {step === "email" && (
-          <form onSubmit={handleSubmit}>
-            <div className="identify-input">
-              <MdEmail />
-              <input
-                type="email"
-                placeholder="Digite seu email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="auth-field">
+              <div className={`input-wrapper ${error ? "input-error" : ""}`}>
+                <span className="input-icon">
+                  <MdEmail />
+                </span>
+
+                <div className="floating-field">
+                  <input
+                    id="identify-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError("");
+                    }}
+                    placeholder=" "
+                  />
+                  <label htmlFor="identify-email">Email</label>
+                </div>
+              </div>
+
+              {error && <p className="field-error">{error}</p>}
             </div>
 
-            {error && <span className="identify-error">{error}</span>}
-
-            <button disabled={loading}>
+            <button type="submit" disabled={loading} className="auth-submit">
               {loading ? "Verificando..." : "Continuar"}
             </button>
           </form>
@@ -74,25 +92,30 @@ export function IdentifyAccount() {
 
         {step === "new-user" && (
           <div className="new-user-box">
-            <h2>Pelo visto você é novo por aqui</h2>
-            <p>
-              Crie sua conta para finalizar compras, acompanhar pedidos e salvar seus dados.
+            <h3>Novo por aqui?</h3>
+
+            <p className="auth-description">
+              Não encontramos uma conta com este email. Crie sua conta para finalizar a compra.
             </p>
 
             <button
+              className="auth-submit"
               onClick={() =>
                 navigate("/register", {
-                  state: { email, from },
+                  state: { email: email.trim(), from },
                   replace: true
                 })
               }
             >
-              Prosseguir para criação de conta
+              Criar conta
             </button>
 
             <button
-              className="secondary"
-              onClick={() => setStep("email")}
+              className="auth-submit secondary-auth-button"
+              onClick={() => {
+                setStep("email");
+                setError("");
+              }}
             >
               Usar outro email
             </button>

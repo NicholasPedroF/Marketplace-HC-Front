@@ -1,19 +1,72 @@
+import { StoreHeader } from "@/components/StoreHeader";
 import { useNavigate } from "react-router-dom";
-import { logout } from "@/utils/auth";
+import {
+  MdInventory,
+  MdCategory,
+  MdPeople,
+  MdReceiptLong
+} from "react-icons/md";
+import "@/styles/pages/AdminPages.css";
 
 export function AdminArea() {
   const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
-    navigate("/home", { replace: true });
-  }
-
   return (
-    <div>
-      <h1>Área do Admin</h1>
-      <p>Login realizado com sucesso.</p>
-      <button onClick={handleLogout}>Sair</button>
-    </div>
+    <>
+      <StoreHeader />
+
+      <main className="admin-page">
+        <section className="admin-hero">
+          <h1>Painel Administrativo</h1>
+          <p>Gerencie produtos, categorias, usuários e pedidos da HazzeCury.</p>
+        </section>
+
+        <section className="admin-cards">
+          <button
+            className="admin-card"
+            onClick={() => navigate("/admin/products")}
+          >
+            <MdInventory />
+            <div>
+              <h3>Produtos</h3>
+              <p>Cadastrar, editar e remover produtos.</p>
+            </div>
+          </button>
+
+          <button
+            className="admin-card"
+            onClick={() => navigate("/admin/categories")}
+          >
+            <MdCategory />
+            <div>
+              <h3>Categorias</h3>
+              <p>Gerenciar categorias dos produtos.</p>
+            </div>
+          </button>
+
+          <button
+            className="admin-card"
+            onClick={() => navigate("/admin/users")}
+          >
+            <MdPeople />
+            <div>
+              <h3>Usuários</h3>
+              <p>Administrar contas e acessos.</p>
+            </div>
+          </button>
+
+          <button
+            className="admin-card"
+            onClick={() => navigate("/admin/orders")}
+          >
+            <MdReceiptLong />
+            <div>
+              <h3>Pedidos</h3>
+              <p>Acompanhar e atualizar pedidos.</p>
+            </div>
+          </button>
+        </section>
+      </main>
+    </>
   );
 }

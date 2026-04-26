@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500;600&display=swap');
+
+/* VARIÁVEIS GLOBAIS */
+:root {
+  --vinho:        #4A0E1A;
+  --vinho-escuro: #2A0810;
+  --vinho-claro:  #6B1A2A;
+
+  --dourado:        #B8922A;
+  --dourado-claro:  #D4AC5A;
+
+  --branco:       #EDE8DF;
+  --branco-puro:  #F5F0E8;
+}
+
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* BASE */
+body {
+  font-family: 'Raleway', sans-serif;
+  background: var(--vinho-escuro);
+  color: var(--branco);
+}
+
+/* TITULOS PADRÃO */
+h1, h2, h3 {
+  font-family: 'Cinzel', serif;
+}
