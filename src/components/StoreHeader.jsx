@@ -68,7 +68,7 @@ export function StoreHeader() {
           className="logo"
           onClick={() => navigate(isAdmin ? "/admin" : "/home")}
         >
-          <img src="src/assets/logohc.png" alt="HazzeCury" />
+          <img src="/src/assets/logohc.png" alt="HazzeCury" />
         </div>
 
         {/* SEARCH (somente cliente) */}
