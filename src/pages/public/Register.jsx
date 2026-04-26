@@ -15,7 +15,7 @@ import {
 } from "react-icons/md";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { register } from "@/services/authService";
-import "@/styles/Register.css";
+import "@/styles/pages/Register.css";
 
 export function Register() {
   const navigate = useNavigate();

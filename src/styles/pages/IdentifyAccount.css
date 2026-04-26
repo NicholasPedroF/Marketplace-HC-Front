@@ -1,0 +1,95 @@
+.identify-page {
+  min-height: 100vh;
+  background: #f6f0e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #1f1712;
+}
+
+.identify-card {
+  width: 100%;
+  max-width: 430px;
+  background: #fff8ef;
+  border: 1px solid #e0cdb5;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 18px 45px rgba(43, 33, 24, 0.12);
+}
+
+.identify-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.7rem;
+}
+
+.identify-card p {
+  margin: 0 0 22px;
+  color: #6d5a49;
+  line-height: 1.45;
+}
+
+.identify-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #e0cdb5;
+  border-radius: 12px;
+  padding: 0 12px;
+  margin-bottom: 12px;
+}
+
+.identify-input svg {
+  color: #c9a26a;
+  font-size: 1.25rem;
+}
+
+.identify-input input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  padding: 14px 0;
+  background: transparent;
+  color: #1f1712;
+  font-weight: 700;
+}
+
+.identify-card button {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 16px;
+  background: #c9a26a;
+  color: #1f1712;
+  font-weight: 900;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.identify-card button:hover {
+  filter: brightness(1.05);
+}
+
+.identify-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.identify-error {
+  display: block;
+  color: #8a2f24;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.new-user-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.new-user-box .secondary {
+  margin-top: 10px;
+  background: transparent;
+  border: 1px solid #c9a26a;
+}

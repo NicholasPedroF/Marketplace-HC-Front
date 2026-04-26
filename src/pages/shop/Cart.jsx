@@ -1,101 +1,166 @@
+import { useNavigate } from "react-router-dom";
+import { StoreHeader } from "@/components/StoreHeader";
 import { useCart } from "@/context/CartContext";
-import { Link } from "react-router-dom";
+import { createOrder } from "@/services/clientService";
+import "@/styles/pages/Cart.css";
 
 export function Cart() {
-  const { cart, removeFromCart } = useCart();
+  const navigate = useNavigate();
 
-  const total = cart.reduce((acc, item) => acc + (item.price || 0), 0);
+  const {
+    cart,
+    cartCount,
+    cartTotal,
+    removeFromCart,
+    updateQuantity,
+    clearCart
+  } = useCart();
+
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  })();
+
+  function formatPrice(value) {
+    return Number(value || 0).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+  }
+
+  async function handleCheckout() {
+    if (!cart.length) return;
+
+    // 👉 Usuário não logado
+    if (!user) {
+      navigate("/auth/identify", {
+        state: {
+          from: "/cart",
+          action: "checkout"
+        }
+      });
+      return;
+    }
+
+    try {
+      // 👉 monta request pro backend
+      const orderRequest = {
+        items: cart.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity || 1
+        }))
+      };
+
+      await createOrder(orderRequest);
+
+      // 👉 limpa carrinho
+      clearCart();
+
+      // 👉 vai para pedidos
+      navigate("/client/orders");
+
+    } catch (err) {
+      alert(err.message || "Erro ao finalizar pedido.");
+    }
+  }
 
   return (
-    <div style={{ maxWidth: "800px", margin: "4rem auto", padding: "0 2rem" }}>
-      <h1 style={{ fontFamily: "'Cormorant Garamond', serif", color: "#0F2A4A", marginBottom: "2rem" }}>
-        Carrinho
-      </h1>
+    <>
+      <StoreHeader />
 
-      {cart.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "4rem 0" }}>
-          <p style={{ color: "#666", marginBottom: "1.5rem" }}>Seu carrinho está vazio</p>
-          <Link
-            to="/interface"
-            style={{
-              background: "#6B1A2A",
-              color: "#fff",
-              padding: "0.75rem 2rem",
-              textDecoration: "none",
-              fontFamily: "'Jost', sans-serif",
-              fontSize: "0.8rem",
-              letterSpacing: "0.15em",
-              textTransform: "uppercase"
-            }}
-          >
-            Ver Produtos
-          </Link>
-        </div>
-      ) : (
-        <>
-          {cart.map((item, index) => (
-            <div
-              key={index}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "1rem 0",
-                borderBottom: "1px solid #eee"
-              }}
-            >
-              <div>
-                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.1rem", margin: 0 }}>
-                  {item.name}
-                </p>
-                {item.price && (
-                  <p style={{ color: "#6B1A2A", fontSize: "0.9rem", margin: "0.25rem 0 0" }}>
-                    R$ {item.price.toFixed(2)}
-                  </p>
-                )}
-              </div>
-              <button
-                onClick={() => removeFromCart(item.id)}
-                style={{
-                  background: "none",
-                  border: "1px solid #6B1A2A",
-                  color: "#6B1A2A",
-                  padding: "0.4rem 1rem",
-                  cursor: "pointer",
-                  fontFamily: "'Jost', sans-serif",
-                  fontSize: "0.75rem",
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase"
-                }}
-              >
-                Remover
-              </button>
-            </div>
-          ))}
+      <main className="cart-page">
+        <h1>Carrinho</h1>
 
-          <div style={{ marginTop: "2rem", textAlign: "right" }}>
-            <p style={{ fontSize: "1.1rem", fontFamily: "'Cormorant Garamond', serif" }}>
-              Total: <strong>R$ {total.toFixed(2)}</strong>
-            </p>
-            <button
-              style={{
-                background: "#6B1A2A",
-                color: "#fff",
-                border: "none",
-                padding: "0.75rem 2rem",
-                cursor: "pointer",
-                fontFamily: "'Jost', sans-serif",
-                fontSize: "0.8rem",
-                letterSpacing: "0.15em",
-                textTransform: "uppercase",
-                marginTop: "1rem"
-              }}
-            >
-              Finalizar Pedido
+        {!cart.length ? (
+          <section className="cart-empty">
+            <h2>Seu carrinho está vazio</h2>
+            <p>Adicione produtos da vitrine para continuar sua compra.</p>
+
+            <button onClick={() => navigate("/products")}>
+              Ver produtos
             </button>
+          </section>
+        ) : (
+          <div className="cart-layout">
+            <section className="cart-items">
+              {cart.map((item) => (
+                <article className="cart-item-card" key={item.id}>
+                  <div className="cart-product-image">
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt={item.name} />
+                    ) : (
+                      <span>HC</span>
+                    )}
+                  </div>
+
+                  <div className="cart-product-info">
+                    <h3>{item.name}</h3>
+                    <p>{formatPrice(item.price)}</p>
+
+                    <div className="cart-actions">
+                      <div className="quantity-control">
+                        <button
+                          onClick={() =>
+                            updateQuantity(item.id, (item.quantity || 1) - 1)
+                          }
+                        >
+                          -
+                        </button>
+
+                        <span>{item.quantity || 1}</span>
+
+                        <button
+                          onClick={() =>
+                            updateQuantity(item.id, (item.quantity || 1) + 1)
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <button
+                        className="remove-button"
+                        onClick={() => removeFromCart(item.id)}
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  </div>
+
+                  <strong className="cart-item-total">
+                    {formatPrice(Number(item.price || 0) * (item.quantity || 1))}
+                  </strong>
+                </article>
+              ))}
+
+              <button className="clear-cart-button" onClick={clearCart}>
+                Limpar carrinho
+              </button>
+            </section>
+
+            <aside className="cart-summary">
+              <h2>Resumo</h2>
+
+              <div>
+                <span>Itens</span>
+                <strong>{cartCount}</strong>
+              </div>
+
+              <div>
+                <span>Total</span>
+                <strong>{formatPrice(cartTotal)}</strong>
+              </div>
+
+              <button onClick={handleCheckout}>
+                Finalizar compra
+              </button>
+            </aside>
           </div>
-        </>
-      )}
-    </div>
+        )}
+      </main>
+    </>
   );
 }

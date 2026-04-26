@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { MdLock } from "react-icons/md";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { resetPassword } from "@/services/authService";
-import "@/styles/Login.css";
+import "@/styles/pages/Login.css";
 
 export function ResetPassword() {
   const [searchParams] = useSearchParams();

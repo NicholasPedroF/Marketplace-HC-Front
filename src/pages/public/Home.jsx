@@ -1,5 +1,5 @@
 import { Link, Navigate } from "react-router-dom";
-import "@/styles/Home.css";
+import "@/styles/pages/Home.css";
 
 export function Home() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -26,7 +26,7 @@ export function Home() {
     <p>Alfaiataria moderna para homens de presença</p>
 
     <div className="hero-buttons">
-      <Link to="/products" className="btn-outline main-btn">
+      <Link to="/interface" className="btn-outline main-btn">
           Veja nossa vitrine
       </Link>
     </div>
