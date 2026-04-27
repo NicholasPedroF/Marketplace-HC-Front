@@ -111,7 +111,7 @@ export function Login() {
   return (
     <div className="auth-page">
       <div className="auth-box login-box">
-        <h2>Login</h2>
+        <h2>Fazer Login</h2>
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="auth-field">

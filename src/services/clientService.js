@@ -1,11 +1,11 @@
-const API_URL = "http://localhost:8080";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function getHeaders() {
   const token = localStorage.getItem("token");
 
   return {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`
+    Authorization: `Bearer ${token}`,
   };
 }
 
@@ -21,7 +21,10 @@ async function handleResponse(response) {
   return data;
 }
 
-// PRODUCTS
+/* ==============================
+   PRODUCTS
+================================= */
+
 export async function getProducts(filters = {}) {
   const params = new URLSearchParams();
 
@@ -40,10 +43,13 @@ export async function getCategories() {
   return handleResponse(response);
 }
 
-// USER PROFILE
+/* ==============================
+   PROFILE
+================================= */
+
 export async function getMyProfile() {
   const response = await fetch(`${API_URL}/users/me`, {
-    headers: getHeaders()
+    headers: getHeaders(),
   });
 
   return handleResponse(response);
@@ -53,17 +59,20 @@ export async function updateMyProfile(data) {
   const response = await fetch(`${API_URL}/users/me`, {
     method: "PUT",
     headers: getHeaders(),
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
 
   return handleResponse(response);
 }
 
-// CART
+/* ==============================
+   CART
+================================= */
+
 export async function createCart() {
   const response = await fetch(`${API_URL}/carts`, {
     method: "POST",
-    headers: getHeaders()
+    headers: getHeaders(),
   });
 
   return handleResponse(response);
@@ -71,25 +80,25 @@ export async function createCart() {
 
 export async function getMyCart() {
   const response = await fetch(`${API_URL}/carts/me`, {
-    headers: getHeaders()
+    headers: getHeaders(),
   });
 
   return handleResponse(response);
 }
 
-export async function getCartItems(cartId) {
-  const response = await fetch(`${API_URL}/carts/${cartId}/items`, {
-    headers: getHeaders()
+export async function getMyCartItems() {
+  const response = await fetch(`${API_URL}/carts/me/items`, {
+    headers: getHeaders(),
   });
 
   return handleResponse(response);
 }
 
-export async function addCartItem(cartId, productId, quantity = 1) {
-  const response = await fetch(`${API_URL}/carts/${cartId}/items`, {
+export async function addMyCartItem(productId, quantity = 1) {
+  const response = await fetch(`${API_URL}/carts/me/items`, {
     method: "POST",
     headers: getHeaders(),
-    body: JSON.stringify({ productId, quantity })
+    body: JSON.stringify({ productId, quantity }),
   });
 
   return handleResponse(response);
@@ -99,7 +108,7 @@ export async function updateCartItem(cartItemId, productId, quantity) {
   const response = await fetch(`${API_URL}/carts/items/${cartItemId}`, {
     method: "PUT",
     headers: getHeaders(),
-    body: JSON.stringify({ productId, quantity })
+    body: JSON.stringify({ productId, quantity }),
   });
 
   return handleResponse(response);
@@ -108,36 +117,29 @@ export async function updateCartItem(cartItemId, productId, quantity) {
 export async function removeCartItem(cartItemId) {
   const response = await fetch(`${API_URL}/carts/items/${cartItemId}`, {
     method: "DELETE",
-    headers: getHeaders()
-  });
-
-  return handleResponse(response);
-}
-
-export async function clearCart(cartId) {
-  const response = await fetch(`${API_URL}/carts/${cartId}/items`, {
-    method: "DELETE",
-    headers: getHeaders()
-  });
-
-  return handleResponse(response);
-}
-
-// ORDERS
-export async function createOrder(data) {
-  const response = await fetch(`${API_URL}/orders`, {
-    method: "POST",
     headers: getHeaders(),
-    body: JSON.stringify(data)
   });
 
   return handleResponse(response);
 }
+
+export async function clearMyCart() {
+  const response = await fetch(`${API_URL}/carts/me/items`, {
+    method: "DELETE",
+    headers: getHeaders(),
+  });
+
+  return handleResponse(response);
+}
+
+/* ==============================
+   ORDERS
+================================= */
 
 export async function createOrderFromCart() {
   const response = await fetch(`${API_URL}/orders/from-cart`, {
     method: "POST",
-    headers: getHeaders()
+    headers: getHeaders(),
   });
 
   return handleResponse(response);
@@ -145,7 +147,7 @@ export async function createOrderFromCart() {
 
 export async function getMyOrders() {
   const response = await fetch(`${API_URL}/orders/me`, {
-    headers: getHeaders()
+    headers: getHeaders(),
   });
 
   return handleResponse(response);
@@ -153,7 +155,7 @@ export async function getMyOrders() {
 
 export async function getMyOrderById(orderId) {
   const response = await fetch(`${API_URL}/orders/me/${orderId}`, {
-    headers: getHeaders()
+    headers: getHeaders(),
   });
 
   return handleResponse(response);
@@ -162,7 +164,7 @@ export async function getMyOrderById(orderId) {
 export async function cancelMyOrder(orderId) {
   const response = await fetch(`${API_URL}/orders/me/${orderId}/cancel`, {
     method: "PATCH",
-    headers: getHeaders()
+    headers: getHeaders(),
   });
 
   return handleResponse(response);

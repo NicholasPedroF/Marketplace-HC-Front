@@ -12,7 +12,7 @@ import { ResetPassword } from "@/pages/public/ResetPassword";
 import { IdentifyAccount } from "@/pages/public/IdentifyAccount";
 
 /* ROTAS DE LOJA */
-import { Cart } from "@/pages/shop/Cart";
+import { ClientCart } from "@/pages/shop/Cart";
 
 /* ROTAS DO CLIENTE */
 import { ClientAccount } from "@/pages/client/ClientAccount";
@@ -27,6 +27,7 @@ import { AdminProducts } from "@/pages/admin/AdminProducts";
 import { AdminCategories } from "@/pages/admin/AdminCategories";
 import { AdminUsers } from "@/pages/admin/AdminUsers";
 import { AdminOrders } from "@/pages/admin/AdminOrders";
+import { AdminCreateUser } from "@/pages/admin/AdminCreateAdmin";
 
 export function AppRoutes() {
   return (
@@ -59,7 +60,7 @@ export function AppRoutes() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 
-        <Route path="/cart" element={<Cart />} />
+        <Route path="/cart" element={<ClientCart />} />
 
         <Route
           path="/client"
@@ -147,6 +148,15 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
               <AdminOrders />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/create-admin"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+              <AdminCreateUser />
             </ProtectedRoute>
           }
         />

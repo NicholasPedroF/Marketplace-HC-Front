@@ -55,7 +55,7 @@ export function IdentifyAccount() {
         <h2>Entrar ou criar conta</h2>
 
         <p className="auth-description">
-          Informe seu email para continuar sua compra.
+          Informe seu email para continuar comprando.
         </p>
 
         {step === "email" && (
@@ -95,7 +95,7 @@ export function IdentifyAccount() {
             <h3>Novo por aqui?</h3>
 
             <p className="auth-description">
-              Não encontramos uma conta com este email. Crie sua conta para finalizar a compra.
+              Não encontramos uma conta com este email. Crie sua conta para continuar comprando.
             </p>
 
             <button

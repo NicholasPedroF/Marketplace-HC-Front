@@ -1,10 +1,11 @@
-import { StoreHeader } from "@/components/StoreHeader";
+import { AdminHeader } from "@/components/AdminHeader";
 import { useNavigate } from "react-router-dom";
 import {
   MdInventory,
   MdCategory,
   MdPeople,
-  MdReceiptLong
+  MdReceiptLong,
+  MdAdminPanelSettings
 } from "react-icons/md";
 import "@/styles/pages/AdminPages.css";
 
@@ -13,7 +14,7 @@ export function AdminArea() {
 
   return (
     <>
-      <StoreHeader />
+      <AdminHeader />
 
       <main className="admin-page">
         <section className="admin-hero">
@@ -52,6 +53,17 @@ export function AdminArea() {
             <div>
               <h3>Usuários</h3>
               <p>Administrar contas e acessos.</p>
+            </div>
+          </button>
+
+          <button
+            className="admin-card"
+            onClick={() => navigate("/admin/create-admin")}
+          >
+            <MdAdminPanelSettings />
+            <div>
+              <h3>Criar usuário administrador</h3>
+              <p>Cadastrar uma nova conta com acesso administrativo.</p>
             </div>
           </button>
 

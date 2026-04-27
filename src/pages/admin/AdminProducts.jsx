@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AdminHeader } from "@/components/AdminHeader";
 import {
   createProduct,
   deleteProduct,
@@ -7,7 +8,7 @@ import {
   updateProduct
 } from "@/services/adminService";
 import { useToast } from "@/context/ToastContext";
-import { formatPrice } from "@/utils/format";
+import { formatPrice, onlyNumbers } from "@/utils/format";
 import { validateProductForm } from "@/utils/validations";
 import "@/styles/pages/AdminPages.css";
 
@@ -17,7 +18,8 @@ const initialForm = {
   price: "",
   stock: "",
   imageUrl: "",
-  categoryId: ""
+  categoryId: "",
+  active: true
 };
 
 export function AdminProducts() {
@@ -61,6 +63,15 @@ export function AdminProducts() {
     }));
   }
 
+  function handlePriceChange(e) {
+    const numbers = onlyNumbers(e.target.value);
+
+    setForm((prev) => ({
+      ...prev,
+      price: numbers ? formatPrice(Number(numbers) / 100) : ""
+    }));
+  }
+
   function resetForm() {
     setForm(initialForm);
     setEditingId(null);
@@ -72,17 +83,22 @@ export function AdminProducts() {
     setForm({
       name: product.name || "",
       description: product.description || "",
-      price: product.price || "",
+      price: product.price ? formatPrice(product.price) : "",
       stock: product.stock || "",
       imageUrl: product.imageUrl || "",
-      categoryId: product.categoryId || product.category?.id || ""
+      categoryId: product.categoryId || product.category?.id || "",
+      active: product.active ?? true
     });
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    const errors = validateProductForm(form);
+    const errors = validateProductForm({
+      ...form,
+      price: Number(onlyNumbers(form.price)) / 100
+    });
+
     const firstError = Object.values(errors)[0];
 
     if (firstError) {
@@ -93,10 +109,11 @@ export function AdminProducts() {
     const payload = {
       name: form.name.trim(),
       description: form.description.trim(),
-      price: Number(String(form.price).replace(",", ".")),
+      price: Number(onlyNumbers(form.price)) / 100,
       stock: Number(form.stock || 0),
       imageUrl: form.imageUrl.trim(),
-      categoryId: Number(form.categoryId)
+      categoryId: Number(form.categoryId),
+      active: form.active
     };
 
     try {
@@ -134,143 +151,173 @@ export function AdminProducts() {
 
   if (loading) {
     return (
-      <main className="admin-page">
-        <p className="admin-loading">Carregando produtos...</p>
-      </main>
+      <>
+        <AdminHeader />
+
+        <main className="admin-page">
+          <p className="admin-loading">Carregando produtos...</p>
+        </main>
+      </>
     );
   }
 
   return (
-    <main className="admin-page">
-      <section className="admin-hero">
-        <h1>Gerenciar Produtos</h1>
-        <p>Cadastre, edite e remova produtos da vitrine HazzeCury.</p>
-      </section>
+    <>
+      <AdminHeader />
 
-      <section className="admin-panel">
-        <h2>{editingId ? "Editar produto" : "Novo produto"}</h2>
+      <main className="admin-page">
+        <section className="admin-hero">
+          <h1>Gerenciar Produtos</h1>
+          <p>Cadastre, edite e remova produtos da vitrine HazzeCury.</p>
+        </section>
 
-        <form className="admin-form" onSubmit={handleSubmit}>
-          <input
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            placeholder="Nome do produto"
-          />
+        <section className="admin-panel">
+          <h2>{editingId ? "Editar produto" : "Novo produto"}</h2>
 
-          <input
-            name="price"
-            type="number"
-            step="0.01"
-            min="0"
-            value={form.price}
-            onChange={handleChange}
-            placeholder="Preço"
-          />
+          <form className="admin-form" onSubmit={handleSubmit}>
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Nome do produto"
+            />
 
-          <input
-            name="stock"
-            type="number"
-            min="0"
-            value={form.stock}
-            onChange={handleChange}
-            placeholder="Estoque"
-          />
+            <input
+              name="price"
+              value={form.price}
+              onChange={handlePriceChange}
+              placeholder="Preço"
+              inputMode="numeric"
+            />
 
-          <select
-            name="categoryId"
-            value={form.categoryId}
-            onChange={handleChange}
-          >
-            <option value="">Selecione uma categoria</option>
+            <input
+              name="stock"
+              type="number"
+              min="0"
+              value={form.stock}
+              onChange={handleChange}
+              placeholder="Estoque"
+            />
 
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            <select
+              name="categoryId"
+              value={form.categoryId}
+              onChange={handleChange}
+            >
+              <option value="">Selecione uma categoria</option>
 
-          <input
-            name="imageUrl"
-            value={form.imageUrl}
-            onChange={handleChange}
-            placeholder="URL da imagem"
-            className="admin-full"
-          />
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
 
-          <textarea
-            name="description"
-            value={form.description}
-            onChange={handleChange}
-            placeholder="Descrição"
-            className="admin-full"
-          />
+            <select
+              name="active"
+              value={String(form.active)}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  active: e.target.value === "true"
+                }))
+              }
+            >
+              <option value="true">Ativo</option>
+              <option value="false">Inativo</option>
+            </select>
 
-          <div className="admin-actions admin-full">
-            <button type="submit" disabled={saving}>
-              {saving
-                ? "Salvando..."
-                : editingId
-                  ? "Atualizar produto"
-                  : "Cadastrar produto"}
-            </button>
+            <input
+              name="imageUrl"
+              value={form.imageUrl}
+              onChange={handleChange}
+              placeholder="URL da imagem"
+              className="admin-full"
+            />
 
-            {editingId && (
-              <button type="button" className="secondary" onClick={resetForm}>
-                Cancelar edição
+            <textarea
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="Descrição"
+              className="admin-full"
+            />
+
+            <div className="admin-actions admin-full">
+              <button type="submit" disabled={saving}>
+                {saving
+                  ? "Salvando..."
+                  : editingId
+                    ? "Atualizar produto"
+                    : "Cadastrar produto"}
               </button>
-            )}
-          </div>
-        </form>
-      </section>
 
-      <section className="admin-panel">
-        <h2>Produtos cadastrados</h2>
+              {editingId && (
+                <button type="button" className="secondary" onClick={resetForm}>
+                  Cancelar edição
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
 
-        {!products.length ? (
-          <p className="admin-empty">Nenhum produto cadastrado.</p>
-        ) : (
-          <div className="admin-table-wrapper">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Produto</th>
-                  <th>Preço</th>
-                  <th>Estoque</th>
-                  <th>Categoria</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
+        <section className="admin-panel">
+          <h2>Produtos cadastrados</h2>
 
-              <tbody>
-                {products.map((product) => (
-                  <tr key={product.id}>
-                    <td>{product.name}</td>
-                    <td>{formatPrice(product.price)}</td>
-                    <td>{product.stock ?? 0}</td>
-                    <td>{product.categoryName || product.category?.name || "-"}</td>
-                    <td>
-                      <div className="table-actions">
-                        <button onClick={() => handleEdit(product)}>
-                          Editar
-                        </button>
-
-                        <button
-                          className="danger"
-                          onClick={() => handleDelete(product.id)}
-                        >
-                          Remover
-                        </button>
-                      </div>
-                    </td>
+          {!products.length ? (
+            <p className="admin-empty">Nenhum produto cadastrado.</p>
+          ) : (
+            <div className="admin-table-wrapper products-table-scroll">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Preço</th>
+                    <th>Estoque</th>
+                    <th>Categoria</th>
+                    <th>Status</th>
+                    <th>Ações</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-    </main>
+                </thead>
+
+                <tbody>
+                  {products.map((product) => (
+                    <tr key={product.id}>
+                      <td>{product.name}</td>
+                      <td>{formatPrice(product.price)}</td>
+                      <td>{product.stock ?? 0}</td>
+                      <td>{product.categoryName || product.category?.name || "-"}</td>
+                      <td>
+                        <span
+                          className={`admin-status ${
+                            product.active ? "active" : "inactive"
+                          }`}
+                        >
+                          {product.active ? "Ativo" : "Inativo"}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="table-actions">
+                          <button onClick={() => handleEdit(product)}>
+                            Editar
+                          </button>
+
+                          <button
+                            className="danger"
+                            onClick={() => handleDelete(product.id)}
+                          >
+                            Remover
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

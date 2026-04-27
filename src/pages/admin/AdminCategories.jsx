@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AdminHeader } from "@/components/AdminHeader";
 import {
   createCategory,
   deleteCategory,
@@ -114,98 +115,105 @@ export function AdminCategories() {
 
   if (loading) {
     return (
-      <main className="admin-page">
-        <p className="admin-loading">Carregando categorias...</p>
-      </main>
+      <>
+        <AdminHeader />
+
+        <main className="admin-page">
+          <p className="admin-loading">Carregando categorias...</p>
+        </main>
+      </>
     );
   }
 
   return (
-    <main className="admin-page">
-      <section className="admin-hero">
-        <h1>Gerenciar Categorias</h1>
-        <p>Cadastre, edite e remova categorias usadas nos produtos.</p>
-      </section>
+    <>
+      <AdminHeader />
+      <main className="admin-page">
+        <section className="admin-hero">
+          <h1>Gerenciar Categorias</h1>
+          <p>Cadastre, edite e remova categorias usadas nos produtos.</p>
+        </section>
 
-      <section className="admin-panel">
-        <h2>{editingId ? "Editar categoria" : "Nova categoria"}</h2>
+        <section className="admin-panel">
+          <h2>{editingId ? "Editar categoria" : "Nova categoria"}</h2>
 
-        <form className="admin-form" onSubmit={handleSubmit}>
-          <input
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            placeholder="Nome da categoria"
-          />
+          <form className="admin-form" onSubmit={handleSubmit}>
+            <input
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Nome da categoria"
+            />
 
-          <textarea
-            name="description"
-            value={form.description}
-            onChange={handleChange}
-            placeholder="Descrição da categoria"
-            className="admin-full"
-          />
+            <textarea
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="Descrição da categoria"
+              className="admin-full"
+            />
 
-          <div className="admin-actions admin-full">
-            <button type="submit" disabled={saving}>
-              {saving
-                ? "Salvando..."
-                : editingId
-                  ? "Atualizar categoria"
-                  : "Cadastrar categoria"}
-            </button>
-
-            {editingId && (
-              <button type="button" className="secondary" onClick={resetForm}>
-                Cancelar edição
+            <div className="admin-actions admin-full">
+              <button type="submit" disabled={saving}>
+                {saving
+                  ? "Salvando..."
+                  : editingId
+                    ? "Atualizar categoria"
+                    : "Cadastrar categoria"}
               </button>
-            )}
-          </div>
-        </form>
-      </section>
 
-      <section className="admin-panel">
-        <h2>Categorias cadastradas</h2>
+              {editingId && (
+                <button type="button" className="secondary" onClick={resetForm}>
+                  Cancelar edição
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
 
-        {!categories.length ? (
-          <p className="admin-empty">Nenhuma categoria cadastrada.</p>
-        ) : (
-          <div className="admin-table-wrapper">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Descrição</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
+        <section className="admin-panel">
+          <h2>Categorias cadastradas</h2>
 
-              <tbody>
-                {categories.map((category) => (
-                  <tr key={category.id}>
-                    <td>{category.name}</td>
-                    <td>{category.description || "-"}</td>
-                    <td>
-                      <div className="table-actions">
-                        <button onClick={() => handleEdit(category)}>
-                          Editar
-                        </button>
-
-                        <button
-                          className="danger"
-                          onClick={() => handleDelete(category.id)}
-                        >
-                          Remover
-                        </button>
-                      </div>
-                    </td>
+          {!categories.length ? (
+            <p className="admin-empty">Nenhuma categoria cadastrada.</p>
+          ) : (
+            <div className="admin-table-wrapper">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Descrição</th>
+                    <th>Ações</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-    </main>
+                </thead>
+
+                <tbody>
+                  {categories.map((category) => (
+                    <tr key={category.id}>
+                      <td>{category.name}</td>
+                      <td>{category.description || "-"}</td>
+                      <td>
+                        <div className="table-actions">
+                          <button onClick={() => handleEdit(category)}>
+                            Editar
+                          </button>
+
+                          <button
+                            className="danger"
+                            onClick={() => handleDelete(category.id)}
+                          >
+                            Remover
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

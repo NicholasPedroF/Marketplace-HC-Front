@@ -23,7 +23,7 @@ async function handleResponse(response) {
 
 // PRODUCTS
 export async function getAdminProducts() {
-  const response = await fetch(`${API_URL}/products`, {
+  const response = await fetch(`${API_URL}/products/admin`, {
     headers: getHeaders()
   });
 
@@ -144,8 +144,12 @@ export async function deleteUser(userId) {
 }
 
 // ORDERS
-export async function getAllOrders() {
-  const response = await fetch(`${API_URL}/orders`, {
+export async function getAllOrders(customer = "") {
+  const query = customer.trim()
+    ? `?customer=${encodeURIComponent(customer.trim())}`
+    : "";
+
+  const response = await fetch(`${API_URL}/orders${query}`, {
     headers: getHeaders()
   });
 

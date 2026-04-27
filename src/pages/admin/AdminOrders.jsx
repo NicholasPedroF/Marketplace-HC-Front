@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AdminHeader } from "@/components/AdminHeader";
 import {
   deleteOrder,
   getAllOrders,
@@ -20,6 +21,7 @@ export function AdminOrders() {
   const { showSuccess, showError } = useToast();
 
   const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [updatingOrderId, setUpdatingOrderId] = useState(null);
   const [deletingOrderId, setDeletingOrderId] = useState(null);
@@ -37,7 +39,7 @@ export function AdminOrders() {
     try {
       setLoading(true);
 
-      const data = await getAllOrders();
+      const data = await getAllOrders(search.trim());
       setOrders(Array.isArray(data) ? data : []);
     } catch (err) {
       showError(err.message || "Erro ao carregar pedidos.");
@@ -85,113 +87,131 @@ export function AdminOrders() {
   }
 
   useEffect(() => {
-    loadOrders();
-  }, []);
+    const delay = setTimeout(() => {
+      loadOrders();
+    }, 400);
 
-  if (loading) {
-    return (
-      <main className="admin-page">
-        <p className="admin-loading">Carregando pedidos...</p>
-      </main>
-    );
-  }
+    return () => clearTimeout(delay);
+  }, [search]);
 
   return (
-    <main className="admin-page">
-      <section className="admin-hero">
-        <h1>Gerenciar Pedidos</h1>
-        <p>Acompanhe pedidos realizados e atualize o status de entrega.</p>
-      </section>
+    <>
+      <AdminHeader />
 
-      <section className="admin-panel">
-        <h2>Pedidos cadastrados</h2>
+      <main className="admin-page">
+        <section className="admin-hero">
+          <h1>Gerenciar Pedidos</h1>
+          <p>Acompanhe pedidos realizados e atualize o status de entrega.</p>
+        </section>
 
-        {!orders.length ? (
-          <p className="admin-empty">Nenhum pedido cadastrado.</p>
-        ) : (
-          <div className="admin-table-wrapper">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Pedido</th>
-                  <th>Cliente</th>
-                  <th>Status</th>
-                  <th>Total</th>
-                  <th>Itens</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
+        <section className="admin-panel">
+          <div className="admin-panel-header">
+            <h2>Pedidos cadastrados</h2>
 
-              <tbody>
-                {orders.map((order) => (
-                  <tr key={order.id}>
-                    <td>#{order.id}</td>
-
-                    <td>
-                      {order.userName ||
-                        order.clientName ||
-                        order.user?.name ||
-                        order.userEmail ||
-                        "-"}
-                    </td>
-
-                    <td>
-                      <span className={`admin-status status-${order.status?.toLowerCase()}`}>
-                        {formatStatus(order.status)}
-                      </span>
-                    </td>
-
-                    <td>{formatPrice(order.total)}</td>
-
-                    <td>
-                      {(order.items || []).length > 0 ? (
-                        <div className="admin-order-items">
-                          {(order.items || []).map((item, index) => (
-                            <span key={index}>
-                              {item.productName || `Produto #${item.productId}`} —{" "}
-                              {item.quantity}x
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-
-                    <td>
-                      <div className="table-actions">
-                        <select
-                          value={order.status || "PENDING"}
-                          disabled={updatingOrderId === order.id}
-                          onChange={(e) =>
-                            handleChangeStatus(order.id, e.target.value)
-                          }
-                        >
-                          {ORDER_STATUSES.map((status) => (
-                            <option key={status.value} value={status.value}>
-                              {status.label}
-                            </option>
-                          ))}
-                        </select>
-
-                        <button
-                          className="danger"
-                          onClick={() => handleDelete(order.id)}
-                          disabled={deletingOrderId === order.id}
-                        >
-                          {deletingOrderId === order.id
-                            ? "Removendo..."
-                            : "Remover"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <input
+              className="admin-search-input"
+              type="text"
+              placeholder="Buscar por nome, email ou CPF..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
-        )}
-      </section>
-    </main>
+
+          {loading ? (
+            <p className="admin-loading">Carregando pedidos...</p>
+          ) : !orders.length ? (
+            <p className="admin-empty">
+              {search
+                ? "Nenhum pedido encontrado para essa busca."
+                : "Nenhum pedido cadastrado."}
+            </p>
+          ) : (
+            <div className="admin-table-wrapper">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Itens</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {orders.map((order) => (
+                    <tr key={order.id}>
+                      <td>#{order.id}</td>
+
+                      <td>
+                        {order.userName ||
+                          order.clientName ||
+                          order.user?.name ||
+                          order.userEmail ||
+                          "-"}
+                      </td>
+
+                      <td>
+                        <span
+                          className={`admin-status status-${order.status?.toLowerCase()}`}
+                        >
+                          {formatStatus(order.status)}
+                        </span>
+                      </td>
+
+                      <td>{formatPrice(order.total)}</td>
+
+                      <td>
+                        {(order.items || []).length > 0 ? (
+                          <div className="admin-order-items">
+                            {(order.items || []).map((item, index) => (
+                              <span key={index}>
+                                {item.productName || `Produto #${item.productId}`} —{" "}
+                                {item.quantity}x
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+
+                      <td>
+                        <div className="table-actions">
+                          <select
+                            value={order.status || "PENDING"}
+                            disabled={updatingOrderId === order.id}
+                            onChange={(e) =>
+                              handleChangeStatus(order.id, e.target.value)
+                            }
+                          >
+                            {ORDER_STATUSES.map((status) => (
+                              <option key={status.value} value={status.value}>
+                                {status.label}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            className="danger"
+                            onClick={() => handleDelete(order.id)}
+                            disabled={deletingOrderId === order.id}
+                          >
+                            {deletingOrderId === order.id
+                              ? "Removendo..."
+                              : "Remover"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

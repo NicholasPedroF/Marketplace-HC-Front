@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AdminHeader } from "@/components/AdminHeader";
 import {
   deleteUser,
   getUsers,
@@ -15,6 +16,8 @@ export function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [updatingUserId, setUpdatingUserId] = useState(null);
   const [deletingUserId, setDeletingUserId] = useState(null);
+
+  const loggedUser = JSON.parse(localStorage.getItem("user"));
 
   function formatRole(role) {
     if (role === "ADMIN") return "ADMIN";
@@ -36,6 +39,11 @@ export function AdminUsers() {
   }
 
   async function handleToggleStatus(user) {
+    if (user.id === loggedUser?.id && user.active) {
+      showError("Você não pode desativar sua própria conta.");
+      return;
+    }
+
     try {
       setUpdatingUserId(user.id);
 
@@ -55,14 +63,19 @@ export function AdminUsers() {
     }
   }
 
-  async function handleDelete(userId) {
+  async function handleDelete(user) {
+    if (user.id === loggedUser?.id) {
+      showError("Você não pode remover sua própria conta.");
+      return;
+    }
+
     const confirmed = window.confirm("Deseja realmente remover este usuário?");
     if (!confirmed) return;
 
     try {
-      setDeletingUserId(userId);
+      setDeletingUserId(user.id);
 
-      await deleteUser(userId);
+      await deleteUser(user.id);
 
       showSuccess("Usuário removido com sucesso.");
       await loadUsers();
@@ -79,87 +92,112 @@ export function AdminUsers() {
 
   if (loading) {
     return (
-      <main className="admin-page">
-        <p className="admin-loading">Carregando usuários...</p>
-      </main>
+      <>
+        <AdminHeader />
+
+        <main className="admin-page">
+          <p className="admin-loading">Carregando usuários...</p>
+        </main>
+      </>
     );
   }
 
   return (
-    <main className="admin-page">
-      <section className="admin-hero">
-        <h1>Gerenciar Usuários</h1>
-        <p>Visualize clientes, administradores e gerencie o status das contas.</p>
-      </section>
+    <>
+      <AdminHeader />
 
-      <section className="admin-panel">
-        <h2>Usuários cadastrados</h2>
+      <main className="admin-page">
+        <section className="admin-hero">
+          <h1>Gerenciar Usuários</h1>
+          <p>Visualize clientes, administradores e gerencie o status das contas.</p>
+        </section>
 
-        {!users.length ? (
-          <p className="admin-empty">Nenhum usuário cadastrado.</p>
-        ) : (
-          <div className="admin-table-wrapper">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Email</th>
-                  <th>Telefone</th>
-                  <th>CPF</th>
-                  <th>Perfil</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
+        <section className="admin-panel">
+          <h2>Usuários cadastrados</h2>
 
-              <tbody>
-                {users.map((user) => (
-                  <tr key={user.id}>
-                    <td>{user.name || "-"}</td>
-                    <td>{user.email || "-"}</td>
-                    <td>{user.phone ? formatPhone(user.phone) : "-"}</td>
-                    <td>{user.cpf ? formatCPF(user.cpf) : "-"}</td>
-                    <td>{formatRole(user.role)}</td>
-                    <td>
-                      <span
-                        className={`admin-status ${
-                          user.active ? "active" : "inactive"
-                        }`}
-                      >
-                        {user.active ? "Ativo" : "Inativo"}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="table-actions">
-                        <button
-                          onClick={() => handleToggleStatus(user)}
-                          disabled={updatingUserId === user.id}
-                        >
-                          {updatingUserId === user.id
-                            ? "Atualizando..."
-                            : user.active
-                              ? "Desativar"
-                              : "Ativar"}
-                        </button>
-
-                        <button
-                          className="danger"
-                          onClick={() => handleDelete(user.id)}
-                          disabled={deletingUserId === user.id}
-                        >
-                          {deletingUserId === user.id
-                            ? "Removendo..."
-                            : "Remover"}
-                        </button>
-                      </div>
-                    </td>
+          {!users.length ? (
+            <p className="admin-empty">Nenhum usuário cadastrado.</p>
+          ) : (
+            <div className="admin-table-wrapper">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Telefone</th>
+                    <th>CPF</th>
+                    <th>Perfil</th>
+                    <th>Status</th>
+                    <th>Ações</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-    </main>
+                </thead>
+
+                <tbody>
+                  {users.map((user) => {
+                    const isLoggedUser = user.id === loggedUser?.id;
+
+                    return (
+                      <tr key={user.id}>
+                        <td>{user.name || "-"}</td>
+                        <td>{user.email || "-"}</td>
+                        <td>{user.phone ? formatPhone(user.phone) : "-"}</td>
+                        <td>{user.cpf ? formatCPF(user.cpf) : "-"}</td>
+                        <td>{formatRole(user.role)}</td>
+                        <td>
+                          <span
+                            className={`admin-status ${
+                              user.active ? "active" : "inactive"
+                            }`}
+                          >
+                            {user.active ? "Ativo" : "Inativo"}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="table-actions">
+                            <button
+                              onClick={() => handleToggleStatus(user)}
+                              disabled={
+                                updatingUserId === user.id ||
+                                (isLoggedUser && user.active)
+                              }
+                              title={
+                                isLoggedUser
+                                  ? "Você não pode desativar sua própria conta."
+                                  : ""
+                              }
+                            >
+                              {updatingUserId === user.id
+                                ? "Atualizando..."
+                                : user.active
+                                  ? "Desativar"
+                                  : "Ativar"}
+                            </button>
+
+                            <button
+                              className="danger"
+                              onClick={() => handleDelete(user)}
+                              disabled={deletingUserId === user.id || isLoggedUser}
+                              title={
+                                isLoggedUser
+                                  ? "Você não pode remover sua própria conta."
+                                  : ""
+                              }
+                            >
+                              {deletingUserId === user.id
+                                ? "Removendo..."
+                                : "Remover"}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

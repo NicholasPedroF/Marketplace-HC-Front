@@ -34,73 +34,64 @@ export function ClientProfile() {
     loadProfile();
   }, []);
 
-  if (loading) {
-    return (
-      <>
-        <StoreHeader />
-
-        <main className="client-page">
-          <p className="loading-text">Carregando perfil...</p>
-        </main>
-      </>
-    );
-  }
-
   return (
     <>
       <StoreHeader />
 
       <main className="client-page">
-        <h1>Seu perfil</h1>
-
-        <p className="client-page-description">
-          Visualize os dados principais da sua conta.
-        </p>
-
-        <section className="profile-card">
-          <div className="profile-header">
-            <div className="avatar">
-              {(profile?.name || "C").charAt(0).toUpperCase()}
-            </div>
-
-            <div>
-              <h2>{profile?.name || "Cliente"}</h2>
-              <p>{profile?.email || "Email não informado"}</p>
-            </div>
+        <section className="client-hero">
+          <div className="client-hero-inner">
+            <h1>Seu perfil</h1>
+            <p>Visualize os dados principais da sua conta.</p>
           </div>
+        </section>
 
-          <div>
-            <span>Nome</span>
-            <strong>{profile?.name || "Não informado"}</strong>
-          </div>
+        <section className="profile-container">
+          {loading ? (
+            <p className="loading-text">Carregando perfil...</p>
+          ) : (
+            <section className="profile-card">
+              <div className="profile-header">
+                <div className="avatar">
+                  {(profile?.name || "C").charAt(0).toUpperCase()}
+                </div>
 
-          <div>
-            <span>Email</span>
-            <strong>{profile?.email || "Não informado"}</strong>
-          </div>
+                <div>
+                  <h2>{profile?.name || "Cliente"}</h2>
+                  <p>{profile?.email || "Email não informado"}</p>
+                </div>
+              </div>
 
-          <div>
-            <span>Telefone</span>
-            <strong>
-              {profile?.phone
-                ? formatPhone(profile.phone)
-                : "Não informado"}
-            </strong>
-          </div>
+              <div>
+                <span>Nome:</span>
+                <strong>{profile?.name || "Não informado"}</strong>
+              </div>
 
-          <div>
-            <span>CPF</span>
-            <strong>
-              {profile?.cpf
-                ? formatCPF(profile.cpf)
-                : "Não informado"}
-            </strong>
-          </div>
+              <div>
+                <span>Email:</span>
+                <strong>{profile?.email || "Não informado"}</strong>
+              </div>
 
-          <div>
-            <span>Tipo de conta</span>
-            <strong>{formatRole(profile?.role)}</strong>
-          </div>
+              <div>
+                <span>Telefone:</span>
+                <strong>
+                  {profile?.phone ? formatPhone(profile.phone) : "Não informado"}
+                </strong>
+              </div>
+
+              <div>
+                <span>CPF:</span>
+                <strong>
+                  {profile?.cpf ? formatCPF(profile.cpf) : "Não informado"}
+                </strong>
+              </div>
+
+              <div>
+                <span>Tipo de conta:</span>
+                <strong>{formatRole(profile?.role)}</strong>
+              </div>
+            </section>
+          )}
         </section>
       </main>
     </>
